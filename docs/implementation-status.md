@@ -182,3 +182,9 @@ PostgreSQL behavior and remote CI remain unverified at this checkpoint. No deplo
 - `git commit -m "Bootstrap BidClarity synthetic workbench and evaluation drafts"` succeeded as root commit `3fac44e` on `main` (126 files, 16,419 insertions).
 - `git push -u origin main` failed with HTTP 403: GitHub reported permission denied to `myroad2cloud` for `upendra25312/BidClarity`. The connected GitHub integration confirmed the authenticated account `myroad2cloud` and repository permissions `pull: true`, `push: false`. It reports the public repository as empty (`size: 0`). No remote branch, GitHub Actions run or website deployment exists from this commit.
 - Publication requires an authenticated GitHub account with write access to `upendra25312/BidClarity` or a grant of push access to the connected account. The repository URL is `https://github.com/upendra25312/BidClarity`; it does not currently show this local source. Do not claim the source is published until a successful push and remote verification.
+
+### Publication unblocked and remote verified — 2026-12-22
+
+- The owner completed GitHub device sign-in. `gh auth status` with keyring access showed `upendra25312` active with `repo` and `workflow` scopes. `gh auth setup-git` configured Git to use that account.
+- `git push -u origin main` succeeded. `git ls-remote origin refs/heads/main` returned `061190bdbd9d7fef8a403ab78d2451d15d4a2cd9`; local `main` tracks `origin/main` with a clean working tree immediately after the push. The source is published at `https://github.com/upendra25312/BidClarity`.
+- `gh run list --limit 5` showed the `Fixture verification` push workflow queued as run `51089079874` at the first check. Its outcome must be observed separately. This is source publication; no hosted frontend/backend or billable resource was deployed.
