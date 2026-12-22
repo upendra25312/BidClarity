@@ -1,0 +1,45 @@
+name: bidclarity-private
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    command: [alembic, upgrade, head]
+    environment: &private-env
+      BC_MODE: local_private
+      BC_PRIVATE_PROCESSING_APPROVED: ${BC_PRIVATE_PROCESSING_APPROVED:?Client processing approval required}
+      BC_PRIVATE_HOSTNAME: ${BC_PRIVATE_HOSTNAME:?Trusted LAN hostname required}
+      BC_PRIVATE_ENCRYPTION_KEY_FILE: /run/secrets/bidclarity_key
+      BC_RESEARCH_MODE: fixture
+    volumes: &private-volumes
+      - ./.local/private-data:/app/.local
+      - ./.local/private.key:/run/secrets/bidclarity_key:ro
+  api:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    environment: *private-env
+    volumes: *private-volumes
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+      args:
+        BC_WEB_MODE: local_private
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    depends_on: [api]
+  caddy:
+    image: caddy:2
+    environment:
+      BC_PRIVATE_HOSTNAME: ${BC_PRIVATE_HOSTNAME:?Trusted LAN hostname required}
+    ports:
+      - "${BC_PRIVATE_LAN_IP:?Set the laptop LAN interface IP}:443:443"
+    volumes:
+      - ./infra/Caddyfile.private:/etc/caddy/Caddyfile:ro
+      - private-caddy:/data
+    depends_on: [api, web]
+volumes:
+  private-caddy:

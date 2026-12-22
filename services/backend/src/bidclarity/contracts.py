@@ -4,6 +4,7 @@ import json
 
 from jsonschema import validate
 
+from bidclarity.api.routes.private import router as private_router
 from bidclarity.core.settings import ROOT
 from bidclarity.integrations.fixtures import rules
 from bidclarity.main import app
@@ -25,6 +26,8 @@ def main() -> None:
             assert hashlib.sha256(data).hexdigest() == expected, f"Fixture drift: {filename}"
         print(f"Validated {len(ids)} fixture rules and {len(manifest['sha256'])} fixture hashes")
     else:
+        # Document both deployment modes without exposing private routes in fixture runtime.
+        app.include_router(private_router)
         (ROOT / "contracts/openapi.json").write_text(
             json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )

@@ -91,7 +91,9 @@ async function main() {
         "Docker Compose is required. For SQLite fixture mode use npm run dev:local.",
       );
     run("docker", ["compose", "-f", "compose.dev.yml", "up", "--build"]);
-  } else if (command === "dev:local") {
+  } else if (command === "dev:local" || command === "dev:private") {
+    env.BC_MODE = command === "dev:private" ? "local_private" : "local_fixture";
+    env.NEXT_PUBLIC_BC_WEB_MODE = env.BC_MODE;
     migrate();
     const children = [
       spawn(
@@ -108,12 +110,6 @@ async function main() {
         ],
         { cwd: backend, env, stdio: "inherit", windowsHide: true },
       ),
-      spawn(python, ["-m", "bidclarity.worker"], {
-        cwd: backend,
-        env,
-        stdio: "inherit",
-        windowsHide: true,
-      }),
       spawn(
         process.execPath,
         [
@@ -130,6 +126,15 @@ async function main() {
         },
       ),
     ];
+    if (command === "dev:local")
+      children.push(
+        spawn(python, ["-m", "bidclarity.worker"], {
+          cwd: backend,
+          env,
+          stdio: "inherit",
+          windowsHide: true,
+        }),
+      );
     let stopping = false;
     function stop(code = 0) {
       if (stopping) return;
@@ -226,7 +231,19 @@ async function main() {
       stopChildren(children);
     }
   } else if (command === "db:migrate") migrate();
-  else if (command === "lint") {
+  else if (command === "private:admin")
+    py(["-m", "bidclarity.private_admin", ...process.argv.slice(3)]);
+  else if (command === "private:health") {
+    const response = await fetch(
+      "http://127.0.0.1:3000/api/v1/private/health",
+      {
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (!response.ok)
+      throw new Error(`Private health returned ${response.status}`);
+    console.log(JSON.stringify(await response.json()));
+  } else if (command === "lint") {
     bin("@biomejs/biome", "bin/biome", ["check", "."]);
     py([
       "-m",

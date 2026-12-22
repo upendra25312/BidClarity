@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "node scripts/run.mjs dev",
     "dev:local": "node scripts/run.mjs dev:local",
+    "dev:private": "node scripts/run.mjs dev:private",
+    "private:admin": "node scripts/run.mjs private:admin",
+    "private:health": "node scripts/run.mjs private:health",
     "health:check": "node scripts/run.mjs health:check",
     "demo:reset": "node scripts/run.mjs demo:reset",
     "lint": "node scripts/run.mjs lint",

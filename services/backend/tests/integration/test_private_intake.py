@@ -1,0 +1,120 @@
+"""Synthetic-only private boundary tests; never use actual client material."""
+
+from io import BytesIO
+
+import pytest
+from cryptography.fernet import Fernet
+from docx import Document as WordDocument
+from fastapi.testclient import TestClient
+from openpyxl import Workbook
+from pypdf import PdfWriter
+from sqlalchemy import select
+
+from bidclarity.application.private_vault import PrivateVault
+from bidclarity.core.settings import Settings
+from bidclarity.main import create_app
+from bidclarity.persistence.database import Database, metadata, private_documents
+
+
+@pytest.fixture
+def private_client(tmp_path):
+    settings = Settings(
+        mode="local_private",
+        private_processing_approved=True,
+        private_encryption_key=Fernet.generate_key().decode(),
+        private_hostname="testserver",
+    )
+    db = Database(f"sqlite:///{(tmp_path / 'private.db').as_posix()}")
+    metadata.create_all(db.engine)
+    vault = PrivateVault(db, settings)
+    vault.add_user("architect", "synthetic-password-architect")
+    vault.add_user("reviewer", "synthetic-password-reviewer")
+    vault.add_user("outsider", "synthetic-password-outsider")
+    app = create_app(settings)
+    app.state.vault = vault
+    with TestClient(app, headers={"x-forwarded-proto": "https"}) as client:
+        yield client, db
+    db.engine.dispose()
+
+
+def login(client: TestClient, username: str) -> dict[str, str]:
+    response = client.post("/api/v1/private/login", json={"username": username, "password": f"synthetic-password-{username}"})
+    assert response.status_code == 200
+    return {"Authorization": f"Bearer {response.json()['token']}"}
+
+
+def synthetic_docx() -> bytes:
+    doc = WordDocument()
+    doc.add_paragraph("[DR-01] Synthetic client requires disaster recovery.")
+    stream = BytesIO()
+    doc.save(stream)
+    return stream.getvalue()
+
+
+def test_private_auth_membership_encryption_and_deletion(private_client):
+    client, db = private_client
+    owner = login(client, "architect")
+    reviewer = login(client, "reviewer")
+    outsider = login(client, "outsider")
+    project = client.post("/api/v1/private/projects", headers=owner, json={"name": "Synthetic project A"}).json()
+    url = f"/api/v1/private/projects/{project['id']}/documents"
+    assert client.get(url, headers=outsider).status_code == 404
+    response = client.post(url, headers={**owner, "Content-Type": "application/octet-stream", "X-Document-Name": "synthetic.docx"}, content=synthetic_docx())
+    assert response.status_code == 201
+    item = response.json()
+    with db.transaction() as conn:
+        row = conn.execute(select(private_documents)).mappings().one()
+        assert b"Synthetic client" not in row["encrypted_original"]
+        assert b"Synthetic client" not in row["encrypted_text"]
+        assert b"synthetic.docx" not in row["encrypted_name"]
+    assert client.get(f"{url}/{item['id']}", headers=outsider).status_code == 404
+    assert client.get(f"{url}/{item['id']}", headers=reviewer).status_code == 404
+    assert client.post(f"/api/v1/private/projects/{project['id']}/members", headers=owner, json={"username": "reviewer"}).status_code == 204
+    assert "Synthetic client" in client.get(f"{url}/{item['id']}", headers=reviewer).json()["text"]
+    assert client.delete(f"{url}/{item['id']}", headers=reviewer).status_code == 403
+    assert client.delete(f"{url}/{item['id']}", headers=owner).status_code == 204
+    assert client.get(f"{url}/{item['id']}", headers=owner).status_code == 404
+    assert client.get(f"{url}/{item['id']}/original", headers=reviewer).status_code == 404
+
+
+def test_private_upload_rejects_malformed_and_formula_content(private_client):
+    client, _ = private_client
+    owner = login(client, "architect")
+    project = client.post("/api/v1/private/projects", headers=owner, json={"name": "Synthetic project B"}).json()
+    url = f"/api/v1/private/projects/{project['id']}/documents"
+    base = {**owner, "Content-Type": "application/octet-stream", "X-Document-Name": "sample.pdf"}
+    assert client.post(url, headers=base, content=b"not a PDF").status_code == 422
+    assert client.post(url, headers={**base, "X-Document-Name": "../secret.pdf"}, content=b"%PDF-bad").status_code == 422
+    assert client.post(url, headers=base, content=b"a" * (8 * 1024 * 1024 + 1)).status_code == 413
+    book = Workbook()
+    book.active["A1"] = "Synthetic note"
+    book.active["A2"] = "=HYPERLINK(\"https://invalid.example\")"
+    stream = BytesIO()
+    book.save(stream)
+    response = client.post(url, headers={**base, "X-Document-Name": "sample.xlsx"}, content=stream.getvalue())
+    assert response.status_code == 201
+    assert response.json()["extraction_status"] == "partial"
+    assert "formula not processed" in response.json()["unprocessed"][0]
+    text = client.get(f"{url}/{response.json()['id']}", headers=owner).json()["text"]
+    assert "Synthetic note" in text
+    assert "HYPERLINK" not in text
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    pdf = BytesIO()
+    writer.write(pdf)
+    scanned = client.post(url, headers=base, content=pdf.getvalue())
+    assert scanned.status_code == 201
+    assert scanned.json()["extraction_status"] == "partial"
+    assert "OCR is unavailable" in scanned.json()["unprocessed"][0]
+
+
+def test_private_mode_fails_closed_without_policy_and_rejects_wrong_host(private_client):
+    client, _ = private_client
+    with pytest.raises(ValueError, match="policy approval"):
+        Settings(mode="local_private", private_encryption_key=Fernet.generate_key().decode())
+    assert client.post("/api/v1/sessions").status_code == 404
+    assert client.get("/api/v1/private/health", headers={"host": "evil.example"}).status_code == 403
+    assert client.get("/api/v1/private/health", headers={"x-forwarded-proto": "http"}).status_code == 403
+    for _ in range(5):
+        assert client.post("/api/v1/private/login", json={"username": "architect", "password": "wrong-password"}).status_code == 401
+    assert client.post("/api/v1/private/login", json={"username": "architect", "password": "wrong-password"}).status_code == 429

@@ -9,6 +9,75 @@
   --white: #fff;
   --shadow: 0 5px 24px #173d3906;
 }
+.private-page .private-card {
+  padding: 24px;
+}
+.private-page .private-card form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.private-page .private-card input {
+  width: 100%;
+  max-width: 450px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.private-page .private-card button {
+  justify-self: start;
+}
+.private-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 22px 0;
+}
+.private-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+}
+.private-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+.private-list button {
+  text-align: left;
+}
+.private-inline {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.private-document {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.private-extract {
+  margin: 22px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.private-extract code {
+  overflow-wrap: anywhere;
+}
+.private-extract pre {
+  max-height: 400px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  padding: 16px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .private-grid {
+    grid-template-columns: 1fr;
+  }
+}
 * {
   box-sizing: border-box;
 }

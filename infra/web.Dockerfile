@@ -1,6 +1,7 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1 API_INTERNAL_URL=http://api:8000
+ARG BC_WEB_MODE=local_fixture
+ENV NEXT_TELEMETRY_DISABLED=1 API_INTERNAL_URL=http://api:8000 NEXT_PUBLIC_BC_WEB_MODE=$BC_WEB_MODE
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
 RUN npm ci

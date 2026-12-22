@@ -40,4 +40,10 @@ Updated: 2026-12-22. This list tracks implementation work; checked boxes require
 - [x] Verify full GitHub Actions after removing the forced offline backend build. Run `51090094409` passed locked installs, PostgreSQL, audit, build and three browser tests.
 - [x] Publish the committed source to the owner-provided GitHub repository and verify `origin/main` at `061190b`. After the initial HTTP 403, the owner signed in as `upendra25312`; `git push -u origin main` succeeded on 2026-12-22. GitHub Actions was queued at verification time.
 - [ ] Decide the repository license (owner decision). No license has been chosen.
-- [ ] Plan private upload/authentication, retention, and model use only after explicit processing and budget decisions.
+- [x] Record private-mode choices: separate team accounts over the LAN, laptop-hosted storage, no model calls, delete on demand, no application backup, and an internal TLS certificate trusted by each device.
+- [x] Build an opt-in private intake path with named accounts, project membership, encrypted local documents, bounded PDF/DOCX/XLSX extraction, download and deletion. Keep fixture routes and public Pages separate.
+- [x] Verify the local private API and mocked browser path with synthetic documents. This does not validate a real LAN deployment or real client content.
+- [ ] Obtain and record client processing permission and the actual approved host, users, retention and device backup policy before real client files are used.
+- [ ] Validate the LAN stack on team devices: stable DNS and IP, Caddy internal certificate/root trust, firewall isolation, account separation, upload/download/deletion and recovery. Docker/Caddy were unavailable on this workstation.
+- [ ] Harden hostile-document parsing with process isolation and time/memory limits, then review private-mode security and backup/key recovery policy before a pilot.
+- [ ] Implement the private finding, manual clarification/revision approval and immutable export workflow with role enforcement. Current private mode is document intake only; no semantic validation is claimed.

@@ -22,6 +22,48 @@ class Sample(Model):
     mode: Literal["fixture"] = "fixture"
 
 
+class PrivateLoginCommand(Model):
+    username: str = Field(min_length=3, max_length=40)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class PrivateSessionInfo(Model):
+    token: str
+    expires_at: float
+    mode: Literal["local_private"] = "local_private"
+
+
+class PrivateProjectCreate(Model):
+    name: str = Field(min_length=1, max_length=120)
+
+
+class PrivateProject(Model):
+    id: str
+    name: str
+    role: Literal["owner", "member"]
+
+
+class PrivateMemberAdd(Model):
+    username: str
+
+
+class PrivateDocumentInfo(Model):
+    id: str
+    name: str
+    sha256: str
+    extraction_status: Literal["completed", "partial"]
+    unprocessed: list[str]
+
+
+class PrivateDocumentDetail(PrivateDocumentInfo):
+    text: str
+
+
+class PrivateHealth(Model):
+    mode: Literal["local_private"] = "local_private"
+    model_calls: Literal[False] = False
+
+
 class CreateOpportunity(Model):
     idempotency_key: str = Field(min_length=8, max_length=100)
     name: str = Field(min_length=1, max_length=120)

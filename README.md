@@ -20,6 +20,18 @@ If uv cannot write its normal cache, set `UV_CACHE_DIR` to a writable folder ins
 
 `npm run dev` instead uses `compose.dev.yml` with PostgreSQL and requires Docker Compose. This workstation has not exercised that stack. `npm run demo:reset` clears only the default local SQLite fixture data; stop the worker first. The reset command refuses an explicit database URL.
 
+## Private document intake (experimental)
+
+`BC_MODE=local_private` is a separate, disabled-by-default mode for authenticated team accounts. It stores PDF, DOCX and XLSX originals and extracted text encrypted in an isolated local SQLite database, shows extraction gaps, scopes every document to a project membership, records metadata-only access events, and supports document/project deletion. It makes **no model calls**, does not run the fixture analysis pipeline, and does not yet draft findings or export private clarification registers. Do not treat extracted text as a complete or semantically validated reading of a bid pack.
+
+The mode requires explicit client processing approval, a protected encryption key, operator-created accounts and trusted HTTPS for team access. `docs/private-mode.md` has setup and security limits. No real client document was used in development. The LAN Compose stack and certificate trust have not been tested on this workstation, so it is **not cleared for a client pilot** yet.
+
+## Private document intake (experimental)
+
+`BC_MODE=local_private` is a separate, disabled-by-default mode for authenticated team accounts. It stores PDF, DOCX and XLSX originals and extracted text encrypted in an isolated local SQLite database, shows extraction gaps, scopes every document to a project membership, records metadata-only access events, and supports document/project deletion. It makes **no model calls**, does not run the fixture analysis pipeline, and does not yet draft findings or export private clarification registers. Do not treat extracted text as a complete or semantically validated reading of a bid pack.
+
+The mode requires explicit client processing approval, a protected encryption key, operator-created accounts and trusted HTTPS for team access. `docs/private-mode.md` has setup and security limits. No real client document was used in development. The LAN Compose stack and certificate trust have not been tested on this workstation, so it is **not cleared for a client pilot** yet.
+
 ## Checks
 
 ```text
