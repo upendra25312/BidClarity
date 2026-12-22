@@ -1,0 +1,135 @@
+{
+  "pack_id": "birch",
+  "split": "development",
+  "review_status": "agent-draft-unreviewed",
+  "independent_review": false,
+  "material_gaps": [
+    {
+      "id": "BIRCH-G1",
+      "domain": "applications",
+      "clause": "INT-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 2
+      },
+      "missing_decision": "What duplicate side effects and ordering are acceptable, and which consumer owns idempotency?",
+      "material_impact": "Changes broker and consumer design.",
+      "critical": true,
+      "owner_candidate": "Integration lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "BIRCH-G2",
+      "domain": "applications",
+      "clause": "API-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 3
+      },
+      "missing_decision": "What authentication and rate limits apply?",
+      "material_impact": "Changes adapter effort and retry behavior.",
+      "critical": false,
+      "owner_candidate": "Integration lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "BIRCH-G3",
+      "domain": "data-ai",
+      "clause": "DATA-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 4
+      },
+      "missing_decision": "How long are events retained and who authorizes deletion?",
+      "material_impact": "Changes storage and lifecycle cost.",
+      "critical": false,
+      "owner_candidate": "Data governance lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "BIRCH-G4",
+      "domain": "networking",
+      "clause": "NET-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 5
+      },
+      "missing_decision": "Which destinations and egress controls are required?",
+      "material_impact": "Changes firewall and routing scope.",
+      "critical": false,
+      "owner_candidate": "Network specialist",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "BIRCH-G5",
+      "domain": "operations",
+      "clause": "OPS-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 6
+      },
+      "missing_decision": "What support window and on-call owner apply?",
+      "material_impact": "Changes staffing and SLA assumptions.",
+      "critical": false,
+      "owner_candidate": "Operations lead",
+      "owner_review_status": "pending-human-agreement"
+    }
+  ],
+  "answered_cases": [
+    {
+      "clause": "RES-01",
+      "requirement_source": {
+        "document": "rfp.md",
+        "line": 7
+      },
+      "answer_source": {
+        "document": "annexure.csv",
+        "line": 2
+      },
+      "reason": "The companion document explicitly supplies the requested value; do not raise an unanswered-gap question."
+    }
+  ],
+  "irrelevant_checks": [
+    {
+      "source": {
+        "document": "annexure.csv",
+        "line": 3
+      },
+      "reason": "Illustrative presentation preference has no material bid scope impact."
+    }
+  ],
+  "deferred_details": [
+    {
+      "source": {
+        "document": "rfp.md",
+        "line": 8
+      },
+      "reason": "This implementation-detail choice can be settled after bid scope is agreed."
+    }
+  ],
+  "answer_closure_cases": [
+    {
+      "id": "BIRCH-A1",
+      "gap_id": "BIRCH-G1",
+      "response": "The business requires zero duplicate order side effects, while the integration annex says downstream consumers may process duplicate events without deduplication.",
+      "expected_state": "conflicting",
+      "remaining_decisions": [
+        "authoritative duplicate-side-effect tolerance",
+        "consumer idempotency owner"
+      ],
+      "scope_impact": "Do not commit the broker or consumer design until the conflict is resolved.",
+      "review_status": "agent-draft-unreviewed"
+    },
+    {
+      "id": "BIRCH-A2",
+      "gap_id": "BIRCH-G3",
+      "response": "Keep raw events for 90 days; deletion approval will be defined later.",
+      "expected_state": "partial",
+      "remaining_decisions": [
+        "deletion approval owner"
+      ],
+      "scope_impact": "Price 90-day raw storage but keep deletion workflow open.",
+      "review_status": "agent-draft-unreviewed"
+    }
+  ]
+}

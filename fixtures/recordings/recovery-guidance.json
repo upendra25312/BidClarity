@@ -1,0 +1,12 @@
+{
+  "id":"learn-recovery-2026-12-19",
+  "kind":"microsoft-guidance",
+  "mode":"recorded-public-guidance",
+  "url":"https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery",
+  "title":"What are business continuity, high availability, and disaster recovery?",
+  "retrieved_at":"2026-12-19",
+  "section":"Disaster recovery requirements",
+  "excerpt":"Each component or flow in the workload might have individual RPO and RTO values.",
+  "claim":"Recovery objectives can differ by workload component or flow.",
+  "review_status":"unverified-runtime"
+}

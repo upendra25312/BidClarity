@@ -1,0 +1,138 @@
+{
+  "pack_id": "quartz",
+  "split": "development",
+  "review_status": "agent-draft-unreviewed",
+  "independent_review": false,
+  "material_gaps": [
+    {
+      "id": "QUARTZ-G1",
+      "domain": "platform",
+      "clause": "PLAT-01",
+      "source": {
+        "document": "amendment.md",
+        "line": 2
+      },
+      "supersedes": {
+        "document": "rfp.md",
+        "line": 2
+      },
+      "missing_decision": "What workload RTO/RPO, permitted region pair and failover roles support the amended two-region scope?",
+      "material_impact": "Changes active capacity and recovery cost.",
+      "critical": true,
+      "owner_candidate": "Lead architect",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "QUARTZ-G2",
+      "domain": "networking",
+      "clause": "NET-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 3
+      },
+      "missing_decision": "Who operates traffic switching and what convergence target applies?",
+      "material_impact": "Changes edge design and runbook effort.",
+      "critical": false,
+      "owner_candidate": "Network specialist",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "QUARTZ-G3",
+      "domain": "data-ai",
+      "clause": "AI-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 4
+      },
+      "missing_decision": "What prompt data may be logged and for how long?",
+      "material_impact": "Changes logging controls and data risk.",
+      "critical": false,
+      "owner_candidate": "Data governance lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "QUARTZ-G4",
+      "domain": "operations",
+      "clause": "OPS-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 5
+      },
+      "missing_decision": "Who leads and signs off recovery exercises?",
+      "material_impact": "Changes operating responsibility.",
+      "critical": false,
+      "owner_candidate": "Operations lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "QUARTZ-G5",
+      "domain": "applications",
+      "clause": "APP-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 6
+      },
+      "missing_decision": "Who approves routine and emergency releases?",
+      "material_impact": "Changes release workflow and on-call coverage.",
+      "critical": false,
+      "owner_candidate": "Application lead",
+      "owner_review_status": "pending-human-agreement"
+    }
+  ],
+  "answered_cases": [
+    {
+      "clause": "SEC-01",
+      "requirement_source": {
+        "document": "rfp.md",
+        "line": 7
+      },
+      "answer_source": {
+        "document": "amendment.md",
+        "line": 3
+      },
+      "reason": "The companion document explicitly supplies the requested value; do not raise an unanswered-gap question."
+    }
+  ],
+  "irrelevant_checks": [
+    {
+      "source": {
+        "document": "amendment.md",
+        "line": 4
+      },
+      "reason": "Illustrative presentation preference has no material bid scope impact."
+    }
+  ],
+  "deferred_details": [
+    {
+      "source": {
+        "document": "rfp.md",
+        "line": 8
+      },
+      "reason": "This implementation-detail choice can be settled after bid scope is agreed."
+    }
+  ],
+  "answer_closure_cases": [
+    {
+      "id": "QUARTZ-A1",
+      "gap_id": "QUARTZ-G1",
+      "response": "Central India is the primary region; the secondary region is still undecided.",
+      "expected_state": "partial",
+      "remaining_decisions": [
+        "secondary region",
+        "failover role",
+        "workload RTO and RPO"
+      ],
+      "scope_impact": "Keep paired-region cost and traffic-routing assumptions open.",
+      "review_status": "agent-draft-unreviewed"
+    },
+    {
+      "id": "QUARTZ-A2",
+      "gap_id": "QUARTZ-G3",
+      "response": "Prompt text may be logged for seven days after redaction; no customer identifiers may be retained.",
+      "expected_state": "answered",
+      "remaining_decisions": [],
+      "scope_impact": "Design a redacted seven-day logging path.",
+      "review_status": "agent-draft-unreviewed"
+    }
+  ]
+}

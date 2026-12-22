@@ -1,0 +1,3 @@
+clause,response
+RES-01,Recovery point objective is 60 minutes for production analytics.
+VIS-01,Dashboard accent colour is a nonbinding visual preference.

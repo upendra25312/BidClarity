@@ -1,0 +1,37 @@
+# BidClarity to-do
+
+Updated: 2026-12-22. This list tracks implementation work; checked boxes require actual evidence in `docs/implementation-status.md`.
+
+## Completed milestone: researched guidance boundary
+
+- [x] Preserve the existing local fixture journey and baseline checks (22 backend tests, 3 browser tests in the 2026-12-20 checkpoint).
+- [x] Add a backend Microsoft Learn MCP adapter that discovers tools, uses a fixed generic query, searches then fetches, bounds time/calls, and returns explicit unavailable/partial states.
+- [x] Add fixture-only adapter tests and an opt-in live smoke command; keep default runs free of network/provider calls.
+- [x] Run one live public Learn smoke check: two tool calls returned a source-validated recovery excerpt on 2026-12-20. The application pipeline still runs in fixture mode.
+- [x] Record adapter checks, source provenance, and limits in the implementation and integration records.
+
+## Next work
+
+- [x] Validate fixture finding dependencies, exact recorded guidance and rule version; reject a forged citation in a negative test.
+- [x] Persist public Learn source metadata in ignored local storage with configurable expiry, checked source fields and a page hash; reject expired/corrupt records and flag changed page hashes.
+- [x] Live evidence in opportunities (public synthetic path):
+  - [x] Stage a source-validated Learn result as a review candidate bound to a finding and source hash; keep it out of client exports.
+  - [x] Stale only dependent clarification approvals when the source changes, preserving unrelated approvals and issued workbooks.
+  - [x] Require a tenant-scoped, revision-checked reviewer decision before changing finding evidence; prevent pending candidates from being reapproved. Specialist role enforcement remains a private-mode prerequisite.
+  - [x] Connect an explicit background refresh action to the adapter with bounded calls and test the complete path. Keep fixture analysis as the default.
+    - [x] Add a tenant-scoped, revision-checked, idempotent refresh request and visible job status.
+    - [x] Run the fixed public topic in a leased worker job, then stage only a validated result.
+    - [x] Test the request-to-worker-to-review path with mocked public research, degraded research, cancellation and unchanged fixture defaults; regenerate contracts and record checks.
+    - [x] Run an isolated live request-to-worker public Learn smoke: two search/fetch calls staged one candidate awaiting review. Human applicability review remains unverified.
+- [ ] Create three development and three held-out synthetic packs with the plan's labels and contamination record; obtain human review before claiming semantic metrics. (In progress)
+  - [x] Author six human-readable synthetic packs spanning platform/networking, applications/integration, data/AI and operations, including mixed documents and amendments.
+  - [x] Add draft labels for 30 material gaps (15 held-out), answered/irrelevant/deferred cases, 12 answer-closure cases and 30 owner candidates. None is agreed by a human reviewer.
+  - [x] Add dataset validation, provisional hashes and a contamination record; run checks without claiming semantic performance.
+  - [x] Complete a documented AI presales perspective review of all six draft packs, correct identified labels, and record held-out edits. This is not independent human sign-off.
+  - [ ] Obtain independent human review of labels and owner agreements before freezing a release reference set or measuring thresholds.
+- [ ] Verify a fresh locked install and PostgreSQL path through CI or a suitable local environment.
+  - [x] Verify isolated offline `npm ci` and `uv sync --locked` against the committed lockfiles without replacing workspace dependencies.
+  - [ ] Observe PostgreSQL migration/integration checks in CI or a local service. Docker, PostgreSQL CLI and service are unavailable locally.
+- [ ] Commit and publish the source to the owner-provided GitHub repository; verify the remote branch and report its URL. The owner authorized this on 2026-12-22.
+- [ ] Decide the repository license (owner decision). No license has been chosen.
+- [ ] Plan private upload/authentication, retention, and model use only after explicit processing and budget decisions.

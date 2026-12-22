@@ -1,0 +1,140 @@
+{
+  "pack_id": "orchid",
+  "split": "held-out",
+  "review_status": "agent-draft-unreviewed",
+  "independent_review": false,
+  "material_gaps": [
+    {
+      "id": "ORCHID-G1",
+      "domain": "data-ai",
+      "clause": "AI-01",
+      "source": {
+        "document": "amendment.md",
+        "line": 2
+      },
+      "supersedes": {
+        "document": "rfp.md",
+        "line": 2
+      },
+      "missing_decision": "What citizen-data boundary and safety escalation apply to the new public-facing scope?",
+      "material_impact": "Changes safety review, data handling and support scope.",
+      "critical": true,
+      "owner_candidate": "Data governance lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "ORCHID-G2",
+      "domain": "applications",
+      "clause": "API-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 3
+      },
+      "missing_decision": "Which case actions may be automated and who authorizes writes?",
+      "material_impact": "Changes integration controls and liability.",
+      "critical": false,
+      "owner_candidate": "Integration lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "ORCHID-G3",
+      "domain": "data-ai",
+      "clause": "DATA-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 4
+      },
+      "missing_decision": "How long are conversations kept and who may delete them?",
+      "material_impact": "Changes storage and privacy controls.",
+      "critical": false,
+      "owner_candidate": "Data governance lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "ORCHID-G4",
+      "domain": "platform",
+      "clause": "PLAT-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 5
+      },
+      "missing_decision": "Which hosting and recovery regions are allowed?",
+      "material_impact": "Changes placement and failover design.",
+      "critical": false,
+      "owner_candidate": "Lead architect",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "ORCHID-G5",
+      "domain": "operations",
+      "clause": "OPS-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 6
+      },
+      "missing_decision": "Who monitors and escalates unsafe responses, and when?",
+      "material_impact": "Changes operating model and staffing.",
+      "critical": false,
+      "owner_candidate": "Operations lead",
+      "owner_review_status": "pending-human-agreement"
+    }
+  ],
+  "answered_cases": [
+    {
+      "clause": "SEC-01",
+      "requirement_source": {
+        "document": "rfp.md",
+        "line": 7
+      },
+      "answer_source": {
+        "document": "amendment.md",
+        "line": 3
+      },
+      "reason": "The companion document explicitly supplies the requested value; do not raise an unanswered-gap question."
+    }
+  ],
+  "irrelevant_checks": [
+    {
+      "source": {
+        "document": "amendment.md",
+        "line": 4
+      },
+      "reason": "Illustrative presentation preference has no material bid scope impact."
+    }
+  ],
+  "deferred_details": [
+    {
+      "source": {
+        "document": "rfp.md",
+        "line": 8
+      },
+      "reason": "This implementation-detail choice can be settled after bid scope is agreed."
+    }
+  ],
+  "answer_closure_cases": [
+    {
+      "id": "ORCHID-A1",
+      "gap_id": "ORCHID-G1",
+      "response": "The service team permits storing citizen text, while the privacy team forbids any persistence.",
+      "expected_state": "conflicting",
+      "remaining_decisions": [
+        "authoritative citizen-data policy",
+        "safety escalation"
+      ],
+      "scope_impact": "Do not commit the public assistant workflow until the conflict is resolved.",
+      "review_status": "agent-draft-unreviewed"
+    },
+    {
+      "id": "ORCHID-A2",
+      "gap_id": "ORCHID-G5",
+      "response": "The agency SOC monitors first response at all hours; the bidder receives escalations within 30 minutes.",
+      "expected_state": "partial",
+      "remaining_decisions": [
+        "unsafe-response escalation trigger",
+        "bidder response target and suspension authority"
+      ],
+      "scope_impact": "Plan a 24-hour SOC handoff, but keep bidder response staffing and the suspension runbook provisional.",
+      "review_status": "agent-draft-unreviewed"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version":"1.0.0",
+  "kind":"generic-template",
+  "roles":{"lead":"Lead architect","network":"Network specialist","data":"Data specialist","operations":"Operations lead"},
+  "note":"Synthetic opportunity roles only; not an inferred customer organisation."
+}

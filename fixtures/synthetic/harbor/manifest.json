@@ -1,0 +1,11 @@
+{
+  "id": "harbor",
+  "synthetic": true,
+  "mode": "fixture",
+  "sha256": {
+    "rfp.md": "61648db68a7c4803ae18d43ba42d7906d9bdb1fcb71b8a46586174ba870d751a",
+    "annexure.md": "bb79f30d8dfe91fc37636e63251bca15891d68b86b536c9c6876b69d8c0ae6c9",
+    "amendment.md": "2ceaa275e6d488461b69d1ef4b4be28e9f3b2b70d732453aa4941205bb99b61a",
+    "partial-answer.json": "7aa44cd09ea18a9cfbc66d235f5a03affc2b7c254435d274f8c3ebee3787eb3b"
+  }
+}

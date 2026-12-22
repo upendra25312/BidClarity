@@ -1,0 +1,136 @@
+{
+  "pack_id": "delta",
+  "split": "held-out",
+  "review_status": "agent-draft-unreviewed",
+  "independent_review": false,
+  "material_gaps": [
+    {
+      "id": "DELTA-G1",
+      "domain": "platform",
+      "clause": "PLAT-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 2
+      },
+      "missing_decision": "How many devices per site and for how long must gateways buffer?",
+      "material_impact": "Changes gateway and local storage sizing.",
+      "critical": true,
+      "owner_candidate": "Lead architect",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "DELTA-G2",
+      "domain": "networking",
+      "clause": "NET-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 3
+      },
+      "missing_decision": "Which site ranges overlap and who owns translation?",
+      "material_impact": "Changes network migration effort.",
+      "critical": false,
+      "owner_candidate": "Network specialist",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "DELTA-G3",
+      "domain": "applications",
+      "clause": "APP-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 4
+      },
+      "missing_decision": "What identity and replay window support idempotent ingestion?",
+      "material_impact": "Changes ingestion and duplicate handling.",
+      "critical": false,
+      "owner_candidate": "Integration lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "DELTA-G4",
+      "domain": "data-ai",
+      "clause": "DATA-01",
+      "source": {
+        "document": "amendment.md",
+        "line": 2
+      },
+      "supersedes": {
+        "document": "rfp.md",
+        "line": 5
+      },
+      "missing_decision": "What archive tier and deletion responsibility apply to the amended 90-day minimum?",
+      "material_impact": "Changes storage cost and lifecycle controls.",
+      "critical": false,
+      "owner_candidate": "Data governance lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "DELTA-G5",
+      "domain": "operations",
+      "clause": "OPS-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 6
+      },
+      "missing_decision": "Who triages devices and who performs field replacement?",
+      "material_impact": "Changes support staffing and spares.",
+      "critical": false,
+      "owner_candidate": "Operations lead",
+      "owner_review_status": "pending-human-agreement"
+    }
+  ],
+  "answered_cases": [
+    {
+      "clause": "SEC-01",
+      "requirement_source": {
+        "document": "rfp.md",
+        "line": 7
+      },
+      "answer_source": {
+        "document": "amendment.md",
+        "line": 3
+      },
+      "reason": "The companion document explicitly supplies the requested value; do not raise an unanswered-gap question."
+    }
+  ],
+  "irrelevant_checks": [
+    {
+      "source": {
+        "document": "amendment.md",
+        "line": 4
+      },
+      "reason": "Illustrative presentation preference has no material bid scope impact."
+    }
+  ],
+  "deferred_details": [
+    {
+      "source": {
+        "document": "rfp.md",
+        "line": 8
+      },
+      "reason": "This implementation-detail choice can be settled after bid scope is agreed."
+    }
+  ],
+  "answer_closure_cases": [
+    {
+      "id": "DELTA-A1",
+      "gap_id": "DELTA-G1",
+      "response": "Each site has about 2,000 devices; the maximum disconnected duration is still unknown.",
+      "expected_state": "partial",
+      "remaining_decisions": [
+        "offline duration"
+      ],
+      "scope_impact": "Size for the device count but keep buffer capacity provisional.",
+      "review_status": "agent-draft-unreviewed"
+    },
+    {
+      "id": "DELTA-A2",
+      "gap_id": "DELTA-G3",
+      "response": "Every event has device ID plus sequence number; replay can occur for 48 hours.",
+      "expected_state": "answered",
+      "remaining_decisions": [],
+      "scope_impact": "Design ingestion deduplication for a 48-hour replay window.",
+      "review_status": "agent-draft-unreviewed"
+    }
+  ]
+}

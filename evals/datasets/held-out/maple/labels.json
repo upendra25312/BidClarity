@@ -1,0 +1,135 @@
+{
+  "pack_id": "maple",
+  "split": "held-out",
+  "review_status": "agent-draft-unreviewed",
+  "independent_review": false,
+  "material_gaps": [
+    {
+      "id": "MAPLE-G1",
+      "domain": "applications",
+      "clause": "APP-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 2
+      },
+      "missing_decision": "Which identity provider and tenant own customer sign-in?",
+      "material_impact": "Changes authentication integration and migration scope.",
+      "critical": true,
+      "owner_candidate": "Application lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "MAPLE-G2",
+      "domain": "networking",
+      "clause": "NET-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 3
+      },
+      "missing_decision": "Who operates edge rules and certificates?",
+      "material_impact": "Changes security operations responsibility.",
+      "critical": false,
+      "owner_candidate": "Network specialist",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "MAPLE-G3",
+      "domain": "data-ai",
+      "clause": "DATA-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 4
+      },
+      "missing_decision": "What deletion deadline and propagation scope apply?",
+      "material_impact": "Changes data lifecycle design.",
+      "critical": false,
+      "owner_candidate": "Data governance lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "MAPLE-G4",
+      "domain": "platform",
+      "clause": "RES-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 5
+      },
+      "missing_decision": "What RTO and RPO must be priced?",
+      "material_impact": "Changes replication and standby capacity.",
+      "critical": false,
+      "owner_candidate": "Lead architect",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "MAPLE-G5",
+      "domain": "operations",
+      "clause": "OPS-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 6
+      },
+      "missing_decision": "Who approves and sends incident notices, and when?",
+      "material_impact": "Changes incident workflow and support cost.",
+      "critical": false,
+      "owner_candidate": "Operations lead",
+      "owner_review_status": "pending-human-agreement"
+    }
+  ],
+  "answered_cases": [
+    {
+      "clause": "SEC-01",
+      "requirement_source": {
+        "document": "rfp.md",
+        "line": 7
+      },
+      "answer_source": {
+        "document": "questions.csv",
+        "line": 2
+      },
+      "reason": "The companion document explicitly supplies the requested value; do not raise an unanswered-gap question."
+    }
+  ],
+  "irrelevant_checks": [
+    {
+      "source": {
+        "document": "questions.csv",
+        "line": 3
+      },
+      "reason": "Illustrative presentation preference has no material bid scope impact."
+    }
+  ],
+  "deferred_details": [
+    {
+      "source": {
+        "document": "rfp.md",
+        "line": 8
+      },
+      "reason": "This implementation-detail choice can be settled after bid scope is agreed."
+    }
+  ],
+  "answer_closure_cases": [
+    {
+      "id": "MAPLE-A1",
+      "gap_id": "MAPLE-G1",
+      "response": "Customer identity is operated by the agency through an OIDC provider; a test tenant will be supplied.",
+      "expected_state": "partial",
+      "remaining_decisions": [
+        "identity provider and tenant details",
+        "federation claims contract"
+      ],
+      "scope_impact": "Plan agency-operated OIDC integration provisionally; keep identity migration and claims mapping open.",
+      "review_status": "agent-draft-unreviewed"
+    },
+    {
+      "id": "MAPLE-A2",
+      "gap_id": "MAPLE-G4",
+      "response": "The recovery time is four hours, but acceptable data loss is not yet decided.",
+      "expected_state": "partial",
+      "remaining_decisions": [
+        "RPO"
+      ],
+      "scope_impact": "Keep replication design and cost provisional.",
+      "review_status": "agent-draft-unreviewed"
+    }
+  ]
+}

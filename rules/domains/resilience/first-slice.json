@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "evaluation_state": "fixture-mechanics-only",
+  "rules": [
+    {"id":"recovery-targets","requirement_id":"DR-01","domain":"resilience","required_fields":["rto","rpo","recovery_location"],"owner":"lead","contributors":["data","operations"],"title":"Recovery targets are missing","question":"Please confirm the required RTO and RPO for each workload and any recovery-location constraints.","impact":"Recovery architecture, replicated capacity, testing effort and operating responsibility."},
+    {"id":"private-connectivity","requirement_id":"NET-01","domain":"networking","required_fields":["bandwidth","resilience"],"owner":"network","contributors":["operations"],"title":"Private connectivity inputs","question":"Please confirm bandwidth and resilience for private connectivity.","impact":"Connectivity design and recurring cost."},
+    {"id":"ai-data-retention","requirement_id":"AI-01","domain":"ai-data","required_fields":["retention"],"owner":"data","contributors":["lead"],"title":"AI data retention is unspecified","question":"Please confirm the retention period and deletion responsibility for the assistant's source documents and conversation data.","impact":"Data lifecycle architecture, storage scope and deletion responsibility."},
+    {"id":"operations-owner","requirement_id":"OPS-01","domain":"operations","required_fields":["incident_owner"],"owner":"operations","contributors":["lead"],"title":"Operational responsibility is unassigned","question":"Please confirm which team owns incident response and the required support coverage window.","impact":"Support scope, responsibility and operating effort."}
+  ]
+}

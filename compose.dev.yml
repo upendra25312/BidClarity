@@ -1,0 +1,66 @@
+name: bidclarity-fixture
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: bidclarity
+      POSTGRES_PASSWORD: local-synthetic-only
+      POSTGRES_DB: bidclarity_fixture
+    volumes:
+      - fixture-db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U bidclarity -d bidclarity_fixture]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    command: [alembic, upgrade, head]
+    environment: &backend-env
+      BC_MODE: local_fixture
+      BC_RESEARCH_MODE: fixture
+      BC_DATABASE_URL: postgresql+psycopg://bidclarity:local-synthetic-only@db:5432/bidclarity_fixture
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    environment: *backend-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  worker:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    command: [python, -m, bidclarity.worker]
+    environment: *backend-env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "from bidclarity.core.settings import Settings; from bidclarity.persistence.database import Database, worker_ready; raise SystemExit(0 if worker_ready(Database(Settings().db_url()).engine) else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  fixture-db:

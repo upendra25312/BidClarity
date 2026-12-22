@@ -1,0 +1,20 @@
+{
+  "files": {
+    "includes": [
+      "apps/web/src/**",
+      "scripts/**",
+      "tests/e2e/**",
+      "playwright.config.ts",
+      "!apps/web/src/lib/api/generated"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2 },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "assist": { "enabled": false },
+  "overrides": [
+    {
+      "includes": ["**/*.css"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    }
+  ]
+}

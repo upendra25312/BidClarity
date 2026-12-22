@@ -1,0 +1,177 @@
+# Implementation status
+
+## Bootstrap — historical checkpoint (2026-12-19)
+
+- Inspected empty `E:\BidClarity`; initial `git status` reported no repository.
+- GitHub connector confirmed remote repository empty. Read both supplied documents
+  in full; copied originals into `docs/`. No applicable pre-existing AGENTS.md found.
+- Network-restricted clone failed once; approved network retry succeeded. Remote:
+  `https://github.com/upendra25312/BidClarity.git`; unborn `main`, no user changes.
+- Available: Git 2.55.0, Node 24.19.0, npm 11.17.0, uv 0.13.8, Azure CLI,
+  GitHub connector, Microsoft Learn MCP. Docker/PostgreSQL CLI not found.
+- Python Windows app launcher fails; uv default cache access denied. Use workspace
+  cache and managed interpreter. npm registry access under sandbox also blocked.
+- Microsoft Learn developer search and fetch succeeded for recovery objectives.
+  This does not establish a backend runtime MCP connection or model integration.
+- Current capable Codex model retained; exact picker selection/effort, tokens,
+  billing and remaining allowance unavailable. No model switch, agents or paid calls.
+- First implementation: root guardrails, specifications and ADR-0001.
+
+At this checkpoint, locked dependencies, functional services, the sample journey,
+security tests and browser verification were still pending. See the later checkpoint.
+
+## Local fixture milestone — 2026-12-20
+
+### Repository assessment and changes
+
+- At the start of this turn, the checkout already contained an uncommitted Next.js 16.5.3 / React 19.3.1 web app, FastAPI backend and worker, Alembic migrations, `package-lock.json`, `uv.lock`, one Harbor fixture, generated OpenAPI/browser types, tests, Compose and CI. Git reported unborn `main`, no commits, all source files untracked, and remote `https://github.com/upendra25312/BidClarity.git`. No README or LICENSE existed. Existing files were preserved; no Git push or commit was made.
+- Fixed the opportunity form lint error without changing its idempotency behavior. Gated review, answer, issue-preview and sample-amendment actions until the worker reports completion; the keyboard test now waits for that state. This closes the observed race where an early approval returned `Analysis must finish evidence validation before review or issue`.
+- Added `scripts/security-check.mjs`, which CI already referenced. It checks repository-included paths and scans text for key patterns without printing any matching content. It is a bounded check, not a substitute for a hosted secret scanner.
+- Changed `test:e2e` to launch, health-check and stop its local API/worker/web processes directly. The previous Playwright webServer wrapper left Windows processes open after tests; the corrected root command exits and cleans up. It uses a dedicated ignored SQLite fixture file.
+- Added README, CONTRIBUTING, SECURITY, repository structure, integration inventory, coverage matrix, model routing and source registry records. No license was invented.
+- Microsoft Learn MCP search and fetch returned official recovery-target guidance for a sanitized generic query. A second fetch confirmed the exact excerpt in the existing recorded sample guidance; it remains marked runtime-unverified. GitHub connector read-only inspection found MIT LICENSE files and commit heads for three candidate source repositories; two plan-listed MicrosoftDocs repository paths returned 404. No external source text or code was adopted into rules.
+
+### Actual commands and results
+
+| Command | Result |
+|---|---|
+| `npm.cmd ls --depth=0` | Passed; resolved Next.js 16.5.3, React 19.3.1, Playwright 1.66.1, TypeScript 5.9.3 and other locked packages. |
+| `uv.exe sync --project services/backend --locked --offline` | First attempt failed because the default uv cache was inaccessible; passed after setting `UV_CACHE_DIR=E:\BidClarity\.cache\uv` and `UV_PYTHON_INSTALL_DIR=E:\BidClarity\.tools\python` (56 packages checked). |
+| `npm.cmd run lint` | Passed after one formatting fix; Biome and Ruff clean. |
+| `npm.cmd run typecheck` | Passed; TypeScript and mypy reported no issues in 18 backend source files. |
+| `npm.cmd run test` | 22 backend tests passed; one Starlette `httpx` deprecation warning. Fixture behavior only. |
+| `npm.cmd run rules:check` | Passed; four fixture rules and four fixture hashes validated. |
+| `npm.cmd run contracts:check` | Passed; generated OpenAPI and browser types matched checked artifacts. |
+| `npm.cmd run build` | Passed; optimized Next.js build and Python source/wheel artifacts built. |
+| `npm.cmd run test:e2e` | Initially 2/3 browser tests passed; keyboard case exposed the worker-completion race. After the fix and runner cleanup, 3/3 Chromium tests passed: source/approval/export/partial-answer/stale path, keyboard/mobile/axe checks, and session isolation. |
+| `npm.cmd run dev:local`, then `npm.cmd run health:check` | Local services started; health returned `status=ok`, `mode=fixture`, `database=sqlite`, `worker_ready=true`, `live_model=disabled`, `live_mcp=not-used-in-fixture-runs`. |
+| `node scripts/security-check.mjs` | Passed; checked 92 repository files for private paths and key patterns. |
+| `BC_DATABASE_URL=<nonlocal URL> npm.cmd run demo:reset` | Expected refusal: only the default named local SQLite fixture database may be reset. No data was deleted. |
+| `npm.cmd audit --audit-level=high` | Could not reach npm's advisory endpoint in this restricted environment; no vulnerability result is claimed. |
+
+### Limits and next dependencies
+
+- Docker/PostgreSQL are unavailable on this workstation. Compose startup and PostgreSQL concurrency/migration behavior were not run here; CI is configured for PostgreSQL but has not been observed remotely. Fresh-checkout `npm ci` was not repeated after this assessment, so that path remains to be proven in CI or another clean checkout.
+- The browser and backend tests demonstrate fixture mechanics, access controls and export safety for the implemented Harbor scenario. They do **not** establish semantic gap recall, Microsoft guidance applicability, broad Azure coverage, WCAG compliance, or human-reviewed accuracy. The required six-pack held-out reference set, manual baseline, live MCP/model adapters and live smoke/evaluation results are still absent.
+- The fixture uses bounded Markdown text and rejects arbitrary uploads. PDF/DOCX/XLSX/OCR, private authentication, approved model processing, retention/deletion, production storage and deployment remain unimplemented. Do not enter private bid material.
+- No development model switch occurred. Current environment identifies GPT-6; picker effort, tokens, credits and billing telemetry were unavailable. No paid provider was called, billable resource created, deployment made or changes pushed.
+- Next independent milestone: add a supported runtime Learn MCP adapter and stronger document/evidence contracts, then assemble human-reviewed development/held-out synthetic packs. Live provider use and any private/published mode require the separate approvals and gates in the delivery plan. Licensing remains an owner decision.
+
+## Public research adapter and evidence gate — 2026-12-20
+
+- Created and updated root `TODO.md` and `CLAUDE.md` as the active task list and handoff. Existing `AGENTS.md` and both specifications were preserved. The repository remains uncommitted and unpushed.
+- Added `integrations/learn.py` using the installed MCP 1.30.0 SDK. Only the registered `recovery-objectives` topic can be sent to public Learn research; the caller cannot pass a bid excerpt or arbitrary URL. The adapter discovers current tools, validates their arguments against returned schemas, searches, fetches an allowed Learn page, and verifies the exact source excerpt. It returns explicit fixture, source-validated, partial or unavailable states with bounded calls and a 20-second overall timeout. It is not connected to opportunity analysis.
+- Added `npm run research:smoke` (recorded fixture, no network) and `npm run research:smoke -- --live` (explicit public Learn connection). The default command returned `fixture`, `unverified-runtime`, and zero tool calls. The first live attempt in the restricted shell returned `unavailable` with zero calls. A read-only elevated retry succeeded: `source-validated`, two tool calls, exact excerpt on the official Learn recovery page. This verifies the adapter's single public research path, not semantic applicability or live analysis of bids.
+- Expanded the generated `Evidence.mode` contract with `live-mcp`. Strengthened the fixture pipeline gate to check finding requirement revision, rule ID/version, complete search scope and equality with the approved recorded guidance. A forged guidance URL and unsupported rule version fail validation in a negative test. This is fixture source fidelity, not semantic validation.
+- Updated README, repository map, integration inventory, coverage matrix, source registry and ADR-0002. Live evidence caching, freshness persistence, wider topics and use in the opportunity pipeline remain open.
+
+### Checks after this change
+
+| Command | Actual result |
+|---|---|
+| `npm.cmd run test` | 28 passed; one existing Starlette `httpx` deprecation warning. |
+| `npm.cmd run lint` | Passed; Biome and Ruff clean. |
+| `npm.cmd run typecheck` | Passed; TypeScript and mypy clean in 19 backend source files. |
+| `npm.cmd run contracts:generate`, `npm.cmd run contracts:check` | Passed; OpenAPI and browser types regenerated from the schema and no drift remained. |
+| `npm.cmd run rules:check` | Passed; four fixture rules and four hashes. |
+| `npm.cmd run test:e2e` | 3 Chromium tests passed for the existing synthetic workflow after the evidence gate change. |
+| `npm.cmd run build` | Passed; Next.js production build and backend source/wheel artifacts. |
+| `node scripts/security-check.mjs` | Passed; 97 repository files checked after the final documentation update. |
+| `npm.cmd run research:smoke -- --live` | First restricted-shell attempt unavailable; one approved read-only elevated attempt succeeded with two MCP tool calls. No paid model was called. |
+
+Next task: persistent source freshness and policy before connecting live MCP results to opportunities, followed by human-reviewed six-pack evaluation data. PostgreSQL/Compose, fresh GitHub CI and private processing remain unverified. No model switch, billable resource, deployment or push occurred; token and billing telemetry were unavailable.
+
+## Public guidance freshness — 2026-12-20
+
+- Added `BC_LEARN_CACHE_TTL_SECONDS` (default 86400; allowed 0–604800) and an ignored `.local/learn-cache` record for the fixed public Learn topic. A cache record includes the canonical URL, checked excerpt/claim, retrieval time, expiry, and SHA-256 of the fetched page. Invalid, expired or corrupt records are not returned as evidence. A refresh compares the new page hash with the prior record and surfaces `source_changed`; it does not alter approvals or issued exports.
+- `npm.cmd run research:smoke -- --live` succeeded after the cache change: source-validated official recovery guidance, two MCP tool calls, page hash `b9e90ac09bb9dc6ba242806dc7eb167bbe31d1f178849c1f3a45cdc6458837bc`. A subsequent backend process called `research(live=True)` and returned `source-validated True 0` (cached, zero MCP calls). The smoke command forces a refresh. Only public generic text was sent.
+- Added tests for fresh reuse, expiry with network unavailable, corrupt/changed cache fields, fixture isolation, and changed page hash signaling. The opportunity pipeline still uses only recorded fixture evidence; live guidance cannot currently approve or change a finding. Wiring it requires dependency tracking, stale approval handling, and specialist applicability review.
+
+Checks: `npm.cmd run test` **33 passed, 1 existing Starlette warning**; `npm.cmd run lint`, `npm.cmd run typecheck` (19 backend source files), `npm.cmd run build`, and `node scripts/security-check.mjs` (97 repository files) passed. The browser suite was not rerun for this cache-only change; its last result remains 3 passed in the preceding checkpoint. No model/provider charge, billable resource, deployment, commit or push was made.
+
+## Public guidance review boundary — 2026-12-20
+
+- Added a source-hash field to evidence, persisted public guidance candidates on the opportunity, and archived previous finding guidance when a reviewer accepts a replacement. `Service.stage_guidance` is a server-only method that checks the adapter result, canonical public URL, registered topic excerpt and claim, matching source hashes, and retrieval age. The normal opportunity analysis pipeline remains fixture-only; no API or worker action invokes the live adapter for an opportunity yet.
+- Staging a new candidate archives only dependent clarification approvals, marks their questions and decisions stale, and keeps current finding guidance in place. The guidance review endpoint uses the existing tenant-scoped opportunity load and optimistic opportunity revision check. It requires a recorded applicability reason. Acceptance replaces current guidance; rejection retains it. Either outcome leaves dependent clarifications stale until edited and approved again. A pending candidate blocks reapproval. The API schemas and generated OpenAPI/browser types now expose this state.
+- Integration tests use a constructed live-like result, not an MCP call. They verify targeted invalidation, duplicate-stage idempotency, tenant isolation, stale-revision refusal, approval blocking, acceptance/rejection, evidence history, and byte-for-byte preservation of an already issued client workbook. No semantic applicability metric or live opportunity research result is claimed.
+
+### Checks for this change
+
+| Command | Actual result |
+|---|---|
+| `npm.cmd run test` | 35 passed; one existing Starlette `httpx` deprecation warning. |
+| `npm.cmd run lint` | Passed; Biome and Ruff clean after an import-order fix. |
+| `npm.cmd run typecheck` | Passed; TypeScript and mypy clean in 20 backend source files. |
+| `npm.cmd run contracts:generate`, `npm.cmd run contracts:check` | Passed; OpenAPI and browser types regenerated with guidance candidate/review contracts, then no drift. |
+| `npm.cmd run rules:check` | Passed; four fixture rules and four hashes. |
+| `npm.cmd run test:e2e` | 3 Chromium tests passed for the unchanged synthetic browser journey. |
+| `node scripts/security-check.mjs` | Passed; checked 98 repository files for private paths and key patterns. |
+| `npm.cmd run build` | Passed; Next.js optimized build and backend source/wheel artifacts. |
+| `npm.cmd run security-check` | Incorrect command: npm has no such script. The standalone CI command above passed. |
+
+Next guidance dependency: add an explicit bounded background refresh action that invokes the public Learn adapter and stages its checked result; test the full request-to-worker-to-review path while keeping fixture analysis as the default. The new review endpoint has no specialist role enforcement in synthetic sessions, so private use remains blocked. Docker/PostgreSQL and a fresh locked install remain unverified here. No private input, paid provider, billable resource, deployment, commit, push, or model switch occurred. Git still reports an unborn `main` with all source untracked; licensing remains an owner decision.
+
+## Explicit public refresh job — 2026-12-20
+
+- Added Alembic revision `0003` and job fields for a distinct guidance refresh kind, idempotency key, requested opportunity revision, finding, research status, candidate ID and counted search/fetch calls. `POST /api/v1/opportunities/{oid}/guidance/{finding_id}/refresh` requires a synthetic tenant session and current revision, permits only the registered recovery finding, rejects a second active refresh, and caps refresh requests at ten per opportunity. The workbench exposes this explicit action, job status, cancellation and an applicability reason with accept/reject actions. The most recent refresh job ID persists in the opportunity, so the page resumes polling after reload.
+- The worker runs the existing fixed-topic Learn adapter only for a queued refresh job, outside a database transaction. The adapter has a 20-second timeout, bounded discovery and at most two search/fetch attempts. Before research, the worker checks that the session and request revision are current. After research, it checks the lease, tenant, session and revision again before staging a source-validated candidate. A cancelled or outdated job cannot stage its result. Partial/unavailable research completes with an explicit status and does not change evidence or approvals. Default analysis still uses recorded fixtures and makes no provider call.
+- The API/worker/reviewer integration tests use constructed or mocked public research results; they do not call Microsoft Learn. Tests cover idempotent requests, tenant isolation, targeted stale approvals, immutable issued bytes, reviewer acceptance, unavailable research, queued and in-flight cancellation, stale revision refusal before network access, and rejection of a mismatched public source section. The source policy requires the exact registered Learn path and section. The browser suite confirms the new control is visible and continues to exercise the original fixture journey; it does not click through a live MCP refresh.
+- Added `research:job-smoke`, an explicit live request-to-worker smoke using a temporary synthetic SQLite database. The first restricted-shell run completed as `unavailable` with zero search/fetch calls and staged no candidate. An approved read-only public-network retry succeeded; the root command then reproduced it: `source-validated`, two search/fetch calls, one candidate staged as `awaiting-review`. No reviewer accepted the live candidate. This verifies live request/worker/staging behavior for the fixed recovery topic, not semantic applicability, browser execution of the live path, or production availability.
+
+### Checks for this change
+
+| Command | Actual result |
+|---|---|
+| `npm.cmd run db:migrate` | Passed on the local default SQLite database, applying the current Alembic head. PostgreSQL migration was not exercised locally. |
+| `npm.cmd run contracts:generate`, `npm.cmd run contracts:check` | Passed; OpenAPI and browser types include the refresh route and job state, with no generated drift. |
+| `npm.cmd run lint` | Initially flagged formatting in two web files and one browser test; formatted them, then passed with Biome and Ruff clean. |
+| `npm.cmd run typecheck` | Passed; TypeScript and mypy clean in 21 backend source files. |
+| `npm.cmd run test` | Initially exposed an outdated test revision and an idempotent retry revision mismatch; both were fixed. Final result after the source-policy negative test: 40 passed, one existing Starlette `httpx` deprecation warning. |
+| `npm.cmd run test:e2e` | 3 Chromium tests passed, including visibility of the public refresh control and existing keyboard/mobile/axe checks. No live refresh was triggered by the browser tests. |
+| `npm.cmd run research:job-smoke` | Approved public-network run passed: worker completed, source-validated, two search/fetch calls, one candidate awaiting review. An earlier restricted-shell attempt was unavailable with zero calls. |
+| `npm.cmd run rules:check` | Passed; four fixture rules and four fixture hashes. |
+| `npm.cmd run build` | Passed; optimized Next.js build and backend source/wheel artifacts. |
+| `node scripts/security-check.mjs` | Passed; checked 101 repository files for private paths and key patterns after adding the repeatable smoke script. |
+
+Next independent task: build the six labeled synthetic development and held-out packs and obtain human review before any semantic metric claim. A fresh locked install and PostgreSQL/Compose path remain unverified; specialist role enforcement, private upload/authentication and a model provider remain outside the synthetic mode. No private data, paid provider, billable resource, deployment, commit, push or model switch occurred. Git remains an unborn `main` with all source untracked, and licensing remains an owner decision.
+
+## Draft evaluation corpus and isolated install — 2026-12-20
+
+- Added three development packs (Birch, Cedar, Quartz) and three held-out draft packs (Delta, Maple, Orchid) under `evals/datasets`. Each contains a short synthetic RFP, a companion document and line-anchored labels. CSV companions and explicit amendments exercise mixed-document and precedence review. The draft inventory has 30 proposed material gaps (15 held-out), 12 answer-closure cases, 30 owner candidates, six explicitly answered cases, six irrelevant checks, six deferred details and six proposed critical gaps across platform, networking, applications, data/AI and operations.
+- Added `contracts/evaluation-pack.schema.json`, `evals/scorers/check_dataset.py`, a provisional normalized-LF SHA-256 manifest, a contamination record and a pending human-review sheet. `evals:check` validates schema, pack identity, source-line clause anchors, amendment references, case links, state/remaining-decision consistency, corpus counts and manifest drift. CI now runs this deterministic check. The manifest is a draft drift guard, not an independently frozen benchmark. The same coding agent authored and could inspect both splits. No labels or owner assignments have human agreement. No application predictions, semantic scores or manual baseline times exist; the current application only ingests Harbor.
+- Staged root npm and backend manifests/source in a new ignored `.local` directory without altering the working dependency installations. Offline `npm ci` and `uv sync --locked` both passed, then the temporary copy was removed after checking its resolved absolute path. This verifies lockfile installation from available local caches on this workstation, not a remote fresh checkout or PostgreSQL behavior. No Docker, `psql`, `pg_ctl`, `postgres` command or local PostgreSQL service was found. The configured GitHub CI PostgreSQL job has not been observed because nothing was pushed.
+
+### Checks for this change
+
+| Command | Actual result |
+|---|---|
+| `services/backend/.venv/Scripts/python.exe evals/scorers/check_dataset.py --write-manifest` | Passed; wrote the provisional draft hashes and reported 6 packs, 15 development and 15 held-out gap labels, 12 closure cases, 30 owner candidates, 0 agreed owners and 0 reviewed packs. |
+| `npm.cmd run evals:check` | Passed; additionally reported 6 answered, 6 irrelevant, 6 deferred and 6 proposed critical cases. `semantic_score` was `null`. |
+| `npm.cmd run lint` | Initially failed on formatting in `scripts/run.mjs`; formatted that file. Final run passed with Biome and Ruff, including the new evaluation checker. |
+| `npm.cmd run test` | 40 backend tests passed; one existing Starlette `httpx` deprecation warning. These remain Harbor fixture and integration-boundary tests, not six-pack semantic evaluation. |
+| `node scripts/security-check.mjs` | Passed; checked 125 repository files for private paths and key patterns. |
+| `npm.cmd ci --offline` in an isolated manifest copy | Passed; 67 npm packages installed from the local cache. Its audit line reported zero vulnerabilities, but no current online advisory result is claimed. |
+| `uv.exe sync --project <isolated backend copy> --locked --offline` | Passed; built the copied package and installed 56 locked Python packages from the workspace uv cache. |
+| `Get-Command docker,psql,pg_ctl,postgres`; `Get-Service '*postgres*'` | No matching executable or service found. PostgreSQL migration/concurrency tests remain unverified locally and in remote CI. |
+
+Remaining gate: a knowledgeable independent reviewer must adjudicate each pack's material gaps, anchors, closure outcomes, criticality and owners, then record disagreements and any held-out contamination. Only then can a release reference set and meaningful denominators be established. PostgreSQL CI execution, licensing and private-processing decisions also remain open. No private upload, paid provider, billable resource, deployment, commit, push or model switch occurred.
+
+## AI presales review and publication checks — 2026-12-22
+
+- Reviewed all six synthetic RFP packs, companions and labels from presales, architecture, integration, data and operations perspectives. This was one AI assistant's review, not a Microsoft staff review or independent human sign-off. The detailed findings and public Microsoft Learn references are in `evals/ai-review-2026-12-21.md`. Microsoft Learn MCP supplied the public references on idempotent consumers, disaster recovery objectives, AI agent privilege and human oversight. No private bid data or paid model was sent.
+- Corrected Birch's duplicate-processing question and conflicting answer, Cedar and Quartz recovery objective questions, Delta's device-to-gateway security scope, and Maple and Orchid's partially answered cases. Recorded held-out changes in `evals/contamination.json` and regenerated the provisional manifest. These corrections improve draft consistency but do not establish semantic accuracy. Criticality, owner agreements, anchor support and release labels remain for independent human review. No application predictions were made for these packs.
+- The owner authorized a source commit and push to the existing GitHub origin on 2026-12-22. The checks below ran before staging. Publication outcome is recorded in Git history and the subsequent status entry.
+
+| Command | Actual result |
+|---|---|
+| `npm.cmd run lint` | Passed; Biome checked 22 files and Ruff passed. |
+| `npm.cmd run typecheck` | Passed; TypeScript and mypy checked 21 backend source files. |
+| `npm.cmd run test` | 40 passed; one existing Starlette `httpx` deprecation warning. These are synthetic workflow tests, not semantic six-pack evaluation. |
+| `npm.cmd run rules:check` | Passed; four fixture rules and four hashes. |
+| `npm.cmd run evals:check` | Passed; six draft packs, 30 proposed gaps, 12 closure cases, zero agreed owners, zero human-reviewed packs, `semantic_score: null`. |
+| `npm.cmd run contracts:check` | Passed; generated OpenAPI/browser type comparison had no drift. |
+| `npm.cmd run build` | Passed; Next.js production build plus backend source and wheel artifacts. |
+| `npm.cmd run test:e2e` | Three Chromium tests passed for the synthetic browser workflow. |
+| `node scripts/security-check.mjs` | Passed; scanned 126 repository files for private paths and key patterns. This is a pattern scan, not a comprehensive secret audit. |
+
+PostgreSQL behavior and remote CI remain unverified at this checkpoint. No deployment or hosted application was created, and no license was selected.

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "status": "provisional-agent-draft-not-independent",
+  "packs": [
+    {
+      "id": "birch",
+      "split": "development",
+      "files": {
+        "annexure.csv": "a2fc4d6a27a8a8c2240e167ec20e434357b3b0a1dcf85a4732cca7d0535c55b5",
+        "labels.json": "a535b620134d8ce9815e4080a0d3f9da78b08c30ab12a2d9b618659d8e62f363",
+        "rfp.md": "1b36f997ed8a2de12de5130eb739e6b6f209b7461bab3d01288fefab9eb1b829"
+      }
+    },
+    {
+      "id": "cedar",
+      "split": "development",
+      "files": {
+        "annexure.md": "be39f998fa72d99f2b0ec4c830d5d5446cf25a8d424370d9c71a860e84b968f8",
+        "labels.json": "676bc43f8e6bca13446420beefc4d0f452dae3afbf676eea6600dc92551c1507",
+        "rfp.md": "52b0de18bc3481bc9cdd080b70b6b7edf121c9e6ff3f765d39ec263ee5340651"
+      }
+    },
+    {
+      "id": "quartz",
+      "split": "development",
+      "files": {
+        "amendment.md": "72d1f773742d281277cdf8caeaffc8d4f577f7dfcc5dc4c192dd7d70d30dd002",
+        "labels.json": "80c46385203e66f6da709619d17214c3f06a55f15eee577503a8992e56e5dd4a",
+        "rfp.md": "a4f9f225bbe3aabc92aa006bc998ab60ba9f9804a557bffa36d1421f1afebe90"
+      }
+    },
+    {
+      "id": "delta",
+      "split": "held-out",
+      "files": {
+        "amendment.md": "cf33f12bfc15485b8ecefadf1a7602a3d8f9678956c546104aa3f84a9f1aa079",
+        "labels.json": "d636818b1543bd731a79914b5e19be6c0b4247b287207b42fee0f3129d89f0f6",
+        "rfp.md": "3b58dc92e4366ca6e11cc900e240734d37a6718980c2c07bf56789d40de6f4c0"
+      }
+    },
+    {
+      "id": "maple",
+      "split": "held-out",
+      "files": {
+        "labels.json": "1750b6a2439d8bb12cf22566e0401931960d533a55c5370c63950e2919f62405",
+        "questions.csv": "9c9fd71f66c4827e13dd099abfef4badc4ae658b059659517f5594261c4ec8b6",
+        "rfp.md": "8754337c24d99a30088b72f68f7f4bc82ceee9bc5a30b7752b5ddadb5683688f"
+      }
+    },
+    {
+      "id": "orchid",
+      "split": "held-out",
+      "files": {
+        "amendment.md": "749013d246c721de354099361d3f8f28f628461d9bf917b4cd8e277c9ddf959d",
+        "labels.json": "ecde738325623100a55ff693a71513e12c2b9530b3fb57fd74ec4ece42c370be",
+        "rfp.md": "e7b82a3daab8ebe5c2bd7f22b94ffd841bb8036dee16fdb405de5d72505935ae"
+      }
+    }
+  ]
+}

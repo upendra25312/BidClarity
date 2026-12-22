@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BidClarity synthetic evaluation pack labels",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pack_id",
+    "split",
+    "review_status",
+    "independent_review",
+    "material_gaps",
+    "answered_cases",
+    "irrelevant_checks",
+    "deferred_details",
+    "answer_closure_cases"
+  ],
+  "properties": {
+    "pack_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]+$"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "held-out"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "agent-draft-unreviewed",
+        "human-reviewed"
+      ]
+    },
+    "independent_review": {
+      "type": "boolean"
+    },
+    "material_gaps": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/gap"
+      }
+    },
+    "answered_cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "clause",
+          "requirement_source",
+          "answer_source",
+          "reason"
+        ],
+        "properties": {
+          "clause": {
+            "type": "string",
+            "pattern": "^[A-Z]+-[0-9]{2}$"
+          },
+          "requirement_source": {
+            "$ref": "#/$defs/anchor"
+          },
+          "answer_source": {
+            "$ref": "#/$defs/anchor"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "irrelevant_checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/referenced"
+      }
+    },
+    "deferred_details": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/referenced"
+      }
+    },
+    "answer_closure_cases": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "gap_id",
+          "response",
+          "expected_state",
+          "remaining_decisions",
+          "scope_impact",
+          "review_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3
+          },
+          "gap_id": {
+            "type": "string",
+            "minLength": 3
+          },
+          "response": {
+            "type": "string",
+            "minLength": 10
+          },
+          "expected_state": {
+            "enum": [
+              "partial",
+              "answered",
+              "conflicting"
+            ]
+          },
+          "remaining_decisions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "scope_impact": {
+            "type": "string",
+            "minLength": 10
+          },
+          "review_status": {
+            "enum": [
+              "agent-draft-unreviewed",
+              "human-reviewed"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "line"
+      ],
+      "properties": {
+        "document": {
+          "type": "string",
+          "pattern": "^[a-z0-9.-]+\\.(md|csv)$"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "domain",
+        "clause",
+        "source",
+        "missing_decision",
+        "material_impact",
+        "critical",
+        "owner_candidate",
+        "owner_review_status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3
+        },
+        "domain": {
+          "enum": [
+            "platform",
+            "networking",
+            "applications",
+            "data-ai",
+            "operations"
+          ]
+        },
+        "clause": {
+          "type": "string",
+          "pattern": "^[A-Z]+-[0-9]{2}$"
+        },
+        "source": {
+          "$ref": "#/$defs/anchor"
+        },
+        "supersedes": {
+          "$ref": "#/$defs/anchor"
+        },
+        "missing_decision": {
+          "type": "string",
+          "minLength": 10
+        },
+        "material_impact": {
+          "type": "string",
+          "minLength": 10
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "owner_candidate": {
+          "type": "string",
+          "minLength": 3
+        },
+        "owner_review_status": {
+          "enum": [
+            "pending-human-agreement",
+            "agreed"
+          ]
+        }
+      }
+    },
+    "referenced": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "reason"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/anchor"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10
+        }
+      }
+    }
+  }
+}

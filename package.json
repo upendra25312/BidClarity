@@ -1,0 +1,31 @@
+{
+  "name": "bidclarity",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/web"],
+  "engines": {"node": ">=24 <25"},
+  "scripts": {
+    "dev": "node scripts/run.mjs dev",
+    "dev:local": "node scripts/run.mjs dev:local",
+    "health:check": "node scripts/run.mjs health:check",
+    "demo:reset": "node scripts/run.mjs demo:reset",
+    "lint": "node scripts/run.mjs lint",
+    "typecheck": "node scripts/run.mjs typecheck",
+    "test": "node scripts/run.mjs test",
+    "test:e2e": "node scripts/run.mjs test:e2e",
+    "contracts:generate": "node scripts/run.mjs contracts:generate",
+    "contracts:check": "node scripts/run.mjs contracts:check",
+    "rules:check": "node scripts/run.mjs rules:check",
+    "evals:check": "node scripts/run.mjs evals:check",
+    "research:smoke": "node scripts/run.mjs research:smoke",
+    "research:job-smoke": "node scripts/run.mjs research:job-smoke",
+    "build": "node scripts/run.mjs build",
+    "db:migrate": "node scripts/run.mjs db:migrate"
+  },
+  "devDependencies": {
+    "@playwright/test": "latest",
+    "@axe-core/playwright": "latest",
+    "@biomejs/biome": "latest",
+    "openapi-typescript": "latest"
+  }
+}

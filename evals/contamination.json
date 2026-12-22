@@ -1,0 +1,18 @@
+{
+  "dataset_status": "agent-authored-draft",
+  "independent_or_blind_claim": false,
+  "agent_can_access_all_labels": true,
+  "held_out_used_to_tune_rules_or_prompts": false,
+  "human_reviewer": null,
+  "human_review_completed_at": null,
+  "notes": "The same coding agent authored both splits. Hashes guard draft drift; they do not make held-out results independent. No semantic scores may be presented as release evidence until labels are reviewed and an independent evaluation boundary is agreed.",
+  "events": [
+    {
+      "date": "2026-12-21",
+      "actor": "Codex AI review (not a Microsoft employee or independent human reviewer)",
+      "type": "draft-corpus-correction",
+      "packs": ["birch", "cedar", "quartz", "delta", "maple", "orchid"],
+      "details": "Reworded integration and recovery draft labels, narrowed Delta's answered transport clause, and changed Maple/Orchid answer-closure drafts to partial. The agent inspected all held-out labels. No application prediction, rule tuning, or release evaluation was performed; these packs remain nonblind agent-authored drafts."
+    }
+  ]
+}

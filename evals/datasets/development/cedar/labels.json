@@ -1,0 +1,133 @@
+{
+  "pack_id": "cedar",
+  "split": "development",
+  "review_status": "agent-draft-unreviewed",
+  "independent_review": false,
+  "material_gaps": [
+    {
+      "id": "CEDAR-G1",
+      "domain": "platform",
+      "clause": "PLAT-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 2
+      },
+      "missing_decision": "What workload RTO/RPO and permitted regions or failure domains must the bid support?",
+      "material_impact": "Changes replicated capacity and residency assumptions.",
+      "critical": true,
+      "owner_candidate": "Lead architect",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "CEDAR-G2",
+      "domain": "networking",
+      "clause": "NET-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 3
+      },
+      "missing_decision": "What throughput and backup path must be priced?",
+      "material_impact": "Changes circuit and edge sizing.",
+      "critical": false,
+      "owner_candidate": "Network specialist",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "CEDAR-G3",
+      "domain": "applications",
+      "clause": "APP-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 4
+      },
+      "missing_decision": "What outage window and rollback threshold are allowed?",
+      "material_impact": "Changes migration sequence and staffing.",
+      "critical": false,
+      "owner_candidate": "Application lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "CEDAR-G4",
+      "domain": "data-ai",
+      "clause": "DATA-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 5
+      },
+      "missing_decision": "Which regions may process sales records?",
+      "material_impact": "Changes data placement and AI service selection.",
+      "critical": false,
+      "owner_candidate": "Data governance lead",
+      "owner_review_status": "pending-human-agreement"
+    },
+    {
+      "id": "CEDAR-G5",
+      "domain": "operations",
+      "clause": "OPS-01",
+      "source": {
+        "document": "rfp.md",
+        "line": 6
+      },
+      "missing_decision": "Who owns first response and escalation?",
+      "material_impact": "Changes support scope and operating cost.",
+      "critical": false,
+      "owner_candidate": "Operations lead",
+      "owner_review_status": "pending-human-agreement"
+    }
+  ],
+  "answered_cases": [
+    {
+      "clause": "SEC-01",
+      "requirement_source": {
+        "document": "rfp.md",
+        "line": 7
+      },
+      "answer_source": {
+        "document": "annexure.md",
+        "line": 2
+      },
+      "reason": "The companion document explicitly supplies the requested value; do not raise an unanswered-gap question."
+    }
+  ],
+  "irrelevant_checks": [
+    {
+      "source": {
+        "document": "annexure.md",
+        "line": 3
+      },
+      "reason": "Illustrative presentation preference has no material bid scope impact."
+    }
+  ],
+  "deferred_details": [
+    {
+      "source": {
+        "document": "rfp.md",
+        "line": 8
+      },
+      "reason": "This implementation-detail choice can be settled after bid scope is agreed."
+    }
+  ],
+  "answer_closure_cases": [
+    {
+      "id": "CEDAR-A1",
+      "gap_id": "CEDAR-G1",
+      "response": "The primary region is East US; the recovery region will be chosen later.",
+      "expected_state": "partial",
+      "remaining_decisions": [
+        "recovery region",
+        "workload RTO and RPO"
+      ],
+      "scope_impact": "Keep secondary-region cost and residency assumptions open.",
+      "review_status": "agent-draft-unreviewed"
+    },
+    {
+      "id": "CEDAR-A2",
+      "gap_id": "CEDAR-G3",
+      "response": "A two-hour outage on the Saturday cutover window is acceptable; rollback starts if checkout tests fail.",
+      "expected_state": "answered",
+      "remaining_decisions": [],
+      "scope_impact": "Plan the two-hour cutover and rollback staffing.",
+      "review_status": "agent-draft-unreviewed"
+    }
+  ]
+}

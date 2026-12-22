@@ -1,0 +1,8 @@
+{
+  "clarification_id": "Q-DR-01",
+  "response": "The required RTO is four hours. RPO and recovery location are still under review.",
+  "source": "Synthetic client response 1",
+  "received_on": "2026-12-19",
+  "supplied_fields": {"rto": "4 hours"},
+  "expected_state": "partial"
+}
