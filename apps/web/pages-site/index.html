@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#153d35" />
+    <meta name="description" content="BidClarity is a synthetic presales review workbench for tracing scope questions to source evidence and revision-bound decisions." />
+    <title>BidClarity — Clarity before commitment</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./demo.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="BidClarity home"><span class="mark">B<span>·</span></span> BidClarity</a>
+      <nav aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+        <a href="#preview">Sample preview</a>
+        <a href="https://github.com/upendra25312/BidClarity">Source code ↗</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero shell">
+        <div class="hero-copy">
+          <p class="eyebrow">PRESALES SCOPE REVIEW · SYNTHETIC PREVIEW</p>
+          <h1>Clarity before <em>commitment.</em></h1>
+          <p class="hero-lead">Turn an uncertain bid pack into traceable questions, accountable decisions, and a safer scope baseline.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#preview">Explore the sample <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="https://github.com/upendra25312/BidClarity#readme">Run the full app locally <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="boundary">This public page runs entirely in your browser using invented Harbor documents. It does not upload files, call the BidClarity API, or run a model.</p>
+        </div>
+        <div class="hero-art" aria-label="Illustration of source evidence flowing to a review decision" role="img">
+          <div class="art-tag">BID PACK / HARBOR</div>
+          <div class="art-line"><span class="art-num">01</span><span>Recovery target</span><b>RTO 4h</b></div>
+          <div class="art-line selected"><span class="art-num">02</span><span>Recovery point</span><b>Unconfirmed</b></div>
+          <div class="art-line"><span class="art-num">03</span><span>Connectivity</span><b>Answered</b></div>
+          <div class="art-rule"></div>
+          <div class="art-decision"><span>REVIEW DECISION</span><strong>Clarify RPO before scope is issued.</strong></div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="how shell" aria-labelledby="how-title">
+        <div class="section-heading"><p class="eyebrow">THE WORKFLOW</p><h2 id="how-title">A question is only useful when you can defend it.</h2></div>
+        <div class="steps">
+          <article><span class="step-number">01</span><h3>Find the exact clause</h3><p>Review the requirement and the amendment that controls it. Keep source and scope together.</p></article>
+          <article><span class="step-number">02</span><h3>Close what is answered</h3><p>Separate genuine gaps from decisions already resolved by an annexure or response.</p></article>
+          <article><span class="step-number">03</span><h3>Approve before issue</h3><p>Bind review decisions to the current revision, then preserve the issued register.</p></article>
+        </div>
+      </section>
+
+      <section id="preview" class="preview-wrap" aria-labelledby="preview-title">
+        <div class="shell">
+          <div class="section-heading preview-heading"><div><p class="eyebrow">GUIDED HARBOR SAMPLE</p><h2 id="preview-title">See the review logic in motion.</h2></div><span class="fixture-pill">SYNTHETIC · BROWSER ONLY</span></div>
+          <p class="preview-intro">Select a finding, inspect its source, approve the two open questions, issue a sample CSV, then apply a sample answer to see the approval become stale. Nothing is saved or sent to a server.</p>
+          <div class="workbench">
+            <aside class="finding-list" aria-label="Sample findings">
+              <button class="finding active" type="button" data-finding="dr" aria-pressed="true"><span class="finding-code">DR-01 · RESILIENCE</span><strong>Recovery point is missing</strong><span class="finding-state" data-state="dr">Needs review</span></button>
+              <button class="finding" type="button" data-finding="net" aria-pressed="false"><span class="finding-code">NET-01 · NETWORK</span><strong>Connectivity inputs are answered</strong><span class="finding-state answered">Answered</span></button>
+              <button class="finding" type="button" data-finding="ai" aria-pressed="false"><span class="finding-code">AI-01 · DATA & AI</span><strong>Document access is undefined</strong><span class="finding-state" data-state="ai">Needs review</span></button>
+            </aside>
+            <div class="evidence-panel">
+              <div class="panel-head"><span id="source-name">Harbor addendum 1</span><span id="revision">REVIEW REVISION 1</span></div>
+              <div class="source-excerpt"><span class="quote-mark" aria-hidden="true">“</span><blockquote id="source-text">[DR-01] The platform must provide disaster recovery. rto=4 hours<br />RPO and recovery location remain unconfirmed.</blockquote></div>
+              <div class="decision-card"><p class="eyebrow" id="finding-type">OPEN DECISION</p><h3 id="finding-title">Which RPO and recovery location should the bid assume?</h3><p id="finding-detail">The addendum answers RTO but leaves RPO and location unresolved. An architect must confirm both before scope is committed.</p><button type="button" id="approve" class="button primary">Approve this question</button></div>
+            </div>
+          </div>
+          <div class="issue-strip"><div><strong>Sample register</strong><p id="sample-status" role="status" aria-live="polite">Approve the two open questions to enable a sample issue.</p></div><div class="issue-actions"><button id="issue" type="button" class="button dark" disabled>Issue sample CSV</button><button id="answer" type="button" class="button outline" disabled>Apply sample RPO answer</button><button id="download" type="button" class="text-button" hidden>Download issued snapshot ↓</button><button id="reset" type="button" class="text-button">Reset preview</button></div></div>
+          <p class="preview-note">The CSV and approval states above are a browser-only illustration. The full local application uses server-controlled synthetic sessions, scoped records, revision checks and XLSX exports. This page does not measure semantic accuracy or validate Azure guidance.</p>
+        </div>
+      </section>
+
+      <section class="next shell"><div><p class="eyebrow">EXPLORE THE PROJECT</p><h2>Take the full fixture workflow for a spin.</h2><p>Clone the repository to run the Next.js frontend, FastAPI backend and worker together. The public website stays limited to this synthetic preview.</p></div><a class="button primary" href="https://github.com/upendra25312/BidClarity#readme">View setup instructions ↗</a></section>
+    </main>
+    <footer><div class="shell footer-inner"><span class="brand"><span class="mark">B<span>·</span></span> BidClarity</span><span>Synthetic demonstration · No private bids or provider calls</span><a href="https://github.com/upendra25312/BidClarity">GitHub repository ↗</a></div></footer>
+  </body>
+</html>

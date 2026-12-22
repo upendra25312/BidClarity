@@ -2,6 +2,10 @@
 
 BidClarity is a browser workbench for reviewing unresolved Azure bid decisions. This repository currently runs a **synthetic fixture demo**: it selects a server-owned sample pack, extracts line anchors using a small Markdown grammar, drafts sample findings, supports human review, issues a client-safe Excel register, and records a partial answer with targeted stale marking. It does not perform live AI analysis or accept private documents.
 
+## Public website
+
+The [GitHub Pages website](https://upendra25312.github.io/BidClarity/) is a static introduction with an interactive, browser-only Harbor preview. It uses fixed synthetic text, has no API or worker connection, and does not accept uploads or save data. The preview CSV illustrates an issued snapshot; the full local app produces XLSX workbooks and enforces its checks server-side. GitHub Pages cannot run the backend, so use the local setup below for the complete fixture workflow.
+
 ## Local setup
 
 Prerequisites: Node 24/npm 11, uv 0.13.8, Python 3.13 through uv, and Chromium installed through Playwright for browser tests. Docker Compose is optional for the PostgreSQL stack. On Windows PowerShell with script execution disabled, use `npm.cmd` and `uv.exe` instead of `npm`/`uv`.

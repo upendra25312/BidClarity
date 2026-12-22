@@ -2,6 +2,11 @@
 
 Updated: 2026-12-22. This list tracks implementation work; checked boxes require actual evidence in `docs/implementation-status.md`.
 
+## GitHub Pages request
+
+- [x] Build a static synthetic Harbor introduction and browser-only review preview in `apps/web/pages-site`, with a Pages deployment workflow and a browser test.
+- [ ] Publish the Pages site, verify the workflow and public URL `https://upendra25312.github.io/BidClarity/`, then record the result. The full backend workflow remains local.
+
 ## Completed milestone: researched guidance boundary
 
 - [x] Preserve the existing local fixture journey and baseline checks (22 backend tests, 3 browser tests in the 2026-12-20 checkpoint).
