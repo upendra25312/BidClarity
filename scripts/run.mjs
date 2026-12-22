@@ -254,7 +254,6 @@ async function main() {
       "build",
       "--project",
       backend,
-      "--offline",
       "--out-dir",
       path.join(root, "dist/backend"),
     ]);

@@ -29,9 +29,10 @@ Updated: 2026-12-22. This list tracks implementation work; checked boxes require
   - [x] Add dataset validation, provisional hashes and a contamination record; run checks without claiming semantic performance.
   - [x] Complete a documented AI presales perspective review of all six draft packs, correct identified labels, and record held-out edits. This is not independent human sign-off.
   - [ ] Obtain independent human review of labels and owner agreements before freezing a release reference set or measuring thresholds.
-- [ ] Verify a fresh locked install and PostgreSQL path through CI or a suitable local environment.
+- [x] Verify a fresh locked install and PostgreSQL path through CI or a suitable local environment.
   - [x] Verify isolated offline `npm ci` and `uv sync --locked` against the committed lockfiles without replacing workspace dependencies.
-  - [ ] Observe PostgreSQL migration/integration checks in CI or a local service. Docker, PostgreSQL CLI and service are unavailable locally.
+  - [x] Observe PostgreSQL migration/integration checks in GitHub Actions run `51089282074`; the step passed. Docker and PostgreSQL remain unavailable locally.
+- [ ] Verify full GitHub Actions after removing the forced offline backend build. The first published run passed through PostgreSQL, audit and security checks but failed because `hatchling` was not cached for `uv build --offline`.
 - [x] Publish the committed source to the owner-provided GitHub repository and verify `origin/main` at `061190b`. After the initial HTTP 403, the owner signed in as `upendra25312`; `git push -u origin main` succeeded on 2026-12-22. GitHub Actions was queued at verification time.
 - [ ] Decide the repository license (owner decision). No license has been chosen.
 - [ ] Plan private upload/authentication, retention, and model use only after explicit processing and budget decisions.

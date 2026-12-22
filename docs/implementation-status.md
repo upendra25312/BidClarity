@@ -188,3 +188,9 @@ PostgreSQL behavior and remote CI remain unverified at this checkpoint. No deplo
 - The owner completed GitHub device sign-in. `gh auth status` with keyring access showed `upendra25312` active with `repo` and `workflow` scopes. `gh auth setup-git` configured Git to use that account.
 - `git push -u origin main` succeeded. `git ls-remote origin refs/heads/main` returned `061190bdbd9d7fef8a403ab78d2451d15d4a2cd9`; local `main` tracks `origin/main` with a clean working tree immediately after the push. The source is published at `https://github.com/upendra25312/BidClarity`.
 - `gh run list --limit 5` showed the `Fixture verification` push workflow queued as run `51089079874` at the first check. Its outcome must be observed separately. This is source publication; no hosted frontend/backend or billable resource was deployed.
+
+### Fresh GitHub CI build fix — 2026-12-22
+
+- Published commit `40c8227` started workflow `51089282074`. Locked npm and uv installs, lint, typecheck, contracts, fixture rules, draft dataset check, backend tests, PostgreSQL migration/integration tests, npm audit and security check all passed. The backend build failed before browser tests: the fresh runner could not resolve `hatchling` from its empty cache because `scripts/run.mjs` forced `uv build --offline`.
+- Removed the forced `--offline` argument from the root build command. The CI runner can fetch the build-system dependency from PyPI; callers can still opt into an offline build with `UV_OFFLINE=1` when its cache is populated. This does not call a paid provider or process private bid material.
+- The unrestricted local `npm.cmd run build` could not reach PyPI from the sandbox and failed resolving `hatchling`. With `UV_OFFLINE=1`, the local build passed and produced source/wheel artifacts from the existing cache. `npm.cmd run lint` and `node scripts/security-check.mjs` passed after the change. The remote CI result for this fix remains to be observed.
