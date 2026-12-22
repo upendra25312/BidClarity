@@ -32,6 +32,6 @@ Updated: 2026-12-22. This list tracks implementation work; checked boxes require
 - [ ] Verify a fresh locked install and PostgreSQL path through CI or a suitable local environment.
   - [x] Verify isolated offline `npm ci` and `uv sync --locked` against the committed lockfiles without replacing workspace dependencies.
   - [ ] Observe PostgreSQL migration/integration checks in CI or a local service. Docker, PostgreSQL CLI and service are unavailable locally.
-- [ ] Commit and publish the source to the owner-provided GitHub repository; verify the remote branch and report its URL. The owner authorized this on 2026-12-22.
+- [ ] Publish the committed source to the owner-provided GitHub repository; verify the remote branch and report its URL. The owner authorized this on 2026-12-22. Local commit `3fac44e` succeeded, but GitHub rejected the push with HTTP 403 because the connected `myroad2cloud` account has read access only. Connect an account with write access or grant that account push permission, then retry.
 - [ ] Decide the repository license (owner decision). No license has been chosen.
 - [ ] Plan private upload/authentication, retention, and model use only after explicit processing and budget decisions.

@@ -175,3 +175,10 @@ Remaining gate: a knowledgeable independent reviewer must adjudicate each pack's
 | `node scripts/security-check.mjs` | Passed; scanned 126 repository files for private paths and key patterns. This is a pattern scan, not a comprehensive secret audit. |
 
 PostgreSQL behavior and remote CI remain unverified at this checkpoint. No deployment or hosted application was created, and no license was selected.
+
+### Local commit and blocked publication — 2026-12-22
+
+- `git add -A` initially could not create `.git/index.lock` under the workspace sandbox. An authorized elevated retry staged the 126 checked source files; `git diff --cached --check` found no whitespace errors. The staged list contained no ignored `.env`, local database, virtual environment, build output or browser artifacts. `.env.example` contains placeholders and empty provider fields.
+- `git commit -m "Bootstrap BidClarity synthetic workbench and evaluation drafts"` succeeded as root commit `3fac44e` on `main` (126 files, 16,419 insertions).
+- `git push -u origin main` failed with HTTP 403: GitHub reported permission denied to `myroad2cloud` for `upendra25312/BidClarity`. The connected GitHub integration confirmed the authenticated account `myroad2cloud` and repository permissions `pull: true`, `push: false`. It reports the public repository as empty (`size: 0`). No remote branch, GitHub Actions run or website deployment exists from this commit.
+- Publication requires an authenticated GitHub account with write access to `upendra25312/BidClarity` or a grant of push access to the connected account. The repository URL is `https://github.com/upendra25312/BidClarity`; it does not currently show this local source. Do not claim the source is published until a successful push and remote verification.
