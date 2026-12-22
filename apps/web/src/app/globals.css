@@ -73,6 +73,59 @@
   padding: 16px;
   border: 1px solid var(--line);
 }
+.private-folder,
+.private-clarifications {
+  margin: 24px 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.private-drop {
+  margin: 12px 0;
+  padding: 28px;
+  border: 2px dashed #aebfb6;
+  border-radius: 8px;
+  text-align: center;
+  background: var(--pale);
+}
+.private-file-preview {
+  max-height: 150px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.private-clarifications form {
+  display: grid;
+  gap: 8px;
+}
+.private-clarifications textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.private-question {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.private-question button {
+  margin-right: 8px;
+}
+.private-preview {
+  margin: 18px 0;
+  overflow-x: auto;
+}
+.private-preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.private-preview th,
+.private-preview td {
+  padding: 9px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
 @media (max-width: 760px) {
   .private-grid {
     grid-template-columns: 1fr;

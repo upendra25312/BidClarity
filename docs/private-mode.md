@@ -1,14 +1,16 @@
-# Local private intake: operator setup and release boundary
+# Laptop private workspace: operator setup and release boundary
 
-**Status:** experimental intake, disabled by default. It is not a complete private bid-analysis workflow and has not been approved for real client data. The owner chose separate team accounts, no model calls, delete on demand and no application backup. Client processing approval, a trusted hostname and a team pilot test still need to be recorded before using real documents.
+**Status:** experimental local document and manual clarification workflow, disabled by default. It has not been approved for real client data. The owner chose separate team accounts, no model calls, delete on demand and no application backup. Client processing approval and a team pilot test still need to be recorded before using real documents.
 
 ## What works
 
 - An operator provisions named users locally. Passwords are entered at a hidden prompt, stored with salted scrypt hashes, and never passed as CLI arguments. Login creates a short-lived bearer session; repeated failed attempts are throttled.
 - A project owner can invite existing accounts. Members can upload and read that project's documents. Only the owner can delete a document or project. Unrelated users receive a not-found response.
 - PDF, DOCX and XLSX files up to 8 MB are checked for format and archive size, then parsed as text. Originals, extracted text, project aliases and document names are encrypted before database storage. The SHA-256, extraction status and unprocessed sections remain visible to authorized members. Scanned PDF pages are marked partial; OCR is unavailable. Spreadsheet formulas are not executed or presented as evaluated answers.
-- Delete removes records from the application database and makes them inaccessible through the API. The application creates no automatic backup. Encrypted remnants may remain in database files, WAL, filesystem snapshots or device backups; use full-disk encryption and a client-approved device disposal/backup policy. Losing `.local/private.key` makes stored documents unreadable.
-- Only the fixed public fixture mode runs the finding pipeline. Private uploads are not sent to Microsoft Learn, a model, GitHub Pages or any provider. The private intake has no semantic gap analysis, clarification approval or XLSX export yet.
+- The browser accepts a selected or dropped project folder (up to 100 supported files and 128 MB per import). Subfolder paths are preserved as encrypted document names. Unsupported files are listed as skipped. Uploads are sequential and a failed import leaves earlier successful files in the project for review. The browser sends files only to the laptop-hosted private API. The original folder is not altered. The local SQLite database is `.local/bidclarity-private.db`; the prepared Docker stack stores it under `.local/private-data/` on the host.
+- Members can write a client question linked to an exact excerpt in an extracted document and record the bid impact. The owner approves the exact question revision. An edit resets approval; adding a document stales approved questions. The owner previews the exact client rows before issue; the server checks the preview digest on issue. Issuing creates an encrypted, immutable XLSX snapshot containing only approved questions, source document **filenames** and blank client-response fields. Local folder names, excerpts and internal impact notes are excluded. The app does not auto-draft, determine completeness, reconcile amendments or assess whether a question is necessary. Users must review the full pack before issue.
+- Deleting a document also removes its linked questions and every stored issued workbook for that project, since a workbook may contain material derived from the document. Previously downloaded copies remain outside the application's control. Project deletion removes all project records. The application creates no automatic backup. Encrypted remnants may remain in database files, WAL, filesystem snapshots or device backups; use full-disk encryption and a client-approved device disposal/backup policy. Losing `.local/private.key` makes stored documents unreadable.
+- Only the fixed public fixture mode runs the automated finding pipeline. Private uploads are not sent to Microsoft Learn, a model, GitHub Pages or any provider. The private workspace has no semantic gap analysis or automatic answer reconciliation.
 
 ## Same-laptop development check
 
@@ -25,7 +27,7 @@ npm.cmd run private:admin -- add-user reviewer
 npm.cmd run dev:private
 ```
 
-Open `http://127.0.0.1:3000/private` only on the host laptop. Use the owner account to create a project and add the reviewer. Do not share that HTTP address across the network. `npm.cmd run private:health` checks the local API. Stop with Ctrl+C. Password resets and account removal are local operator commands (`reset-password`, `remove-user`); an owner with projects must delete those projects before removal.
+Open `http://127.0.0.1:3000/private` only on the host laptop. Use the owner account to create a customer project alias, choose or drop the project folder, inspect the document inventory and extraction warnings, then open a source document and draft a question using its exact excerpt. Approve, preview the client workbook and issue only after human review. Do not share that HTTP address across the network. `npm.cmd run private:health` checks the local API. Stop with Ctrl+C. Password resets and account removal are local operator commands (`reset-password`, `remove-user`); an owner with projects must delete those projects before removal.
 
 ## Prepared LAN HTTPS configuration
 

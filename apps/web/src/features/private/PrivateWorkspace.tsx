@@ -2,40 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { components } from "@/lib/api/generated/schema";
+import { PrivateFolderImport } from "./PrivateFolderImport";
+import { PrivateClarifications } from "./PrivateClarifications";
+import { privateApi as api } from "./privateApi";
 
 type Project = components["schemas"]["PrivateProject"];
 type Document = components["schemas"]["PrivateDocumentInfo"];
 type DocumentDetail = components["schemas"]["PrivateDocumentDetail"];
 
 const sessionKey = "bidclarity-private-session";
-
-async function api<T>(
-  path: string,
-  token: string,
-  method = "GET",
-  body?: BodyInit,
-  headers?: Record<string, string>,
-): Promise<T> {
-  const response = await fetch(`/api/v1/private${path}`, {
-    method,
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body,
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(
-      typeof error.detail === "string"
-        ? error.detail
-        : `Request failed (${response.status})`,
-    );
-  }
-  if (response.status === 204) return undefined as T;
-  return response.json();
-}
 
 export function PrivateWorkspace() {
   const [token, setToken] = useState("");
@@ -86,12 +61,13 @@ export function PrivateWorkspace() {
 
   return (
     <div className="page private-page">
-      <div className="eyebrow">LOCAL PRIVATE INTAKE · NO MODEL CALLS</div>
-      <h1>Private bid pack workspace.</h1>
+      <div className="eyebrow">LOCAL PRIVATE WORKSPACE · NO MODEL CALLS</div>
+      <h1>Review a customer project on your laptop.</h1>
       <p className="lead">
-        Authenticated team members can store encrypted originals, inspect
-        bounded text extraction and delete documents on demand. This intake does
-        not analyze bids or draft findings.
+        Import a customer project folder, inspect the extracted documents, draft
+        source-linked clarification questions, and issue an approved client
+        workbook. Documents stay in the local private database on the host
+        laptop.
       </p>
       <p className="alert">
         Use only with client processing approval, a trusted HTTPS hostname and
@@ -264,6 +240,22 @@ export function PrivateWorkspace() {
                       event.target.value = "";
                     }}
                   />
+                  <PrivateFolderImport
+                    disabled={busy}
+                    upload={async (file, path) => {
+                      await api(
+                        `/projects/${selected.id}/documents`,
+                        token,
+                        "POST",
+                        file,
+                        {
+                          "Content-Type": "application/octet-stream",
+                          "X-Document-Name": path,
+                        },
+                      );
+                      await refreshDocuments(selected.id, token);
+                    }}
+                  />
                   {selected.role === "owner" && (
                     <form
                       onSubmit={(event) => {
@@ -326,7 +318,7 @@ export function PrivateWorkspace() {
                             onClick={() => {
                               if (
                                 !confirm(
-                                  `Delete ${document.name} from this project?`,
+                                  `Delete ${document.name}, its linked questions and all stored client workbook issues for this project?`,
                                 )
                               )
                                 return;
@@ -339,7 +331,7 @@ export function PrivateWorkspace() {
                                 setOpened(null);
                                 await refreshDocuments(selected.id, token);
                                 setNotice(
-                                  "Document deleted from the application database.",
+                                  "Document, linked questions and stored workbook issues deleted from the application database.",
                                 );
                               });
                             }}
@@ -390,6 +382,15 @@ export function PrivateWorkspace() {
                       </button>
                     </article>
                   )}
+                  <PrivateClarifications
+                    key={selected.id}
+                    project={selected}
+                    opened={opened}
+                    token={token}
+                    sourceVersion={documents
+                      .map((item) => `${item.id}:${item.sha256}`)
+                      .join("|")}
+                  />
                   {selected.role === "owner" && (
                     <button
                       type="button"

@@ -81,39 +81,45 @@ heartbeats = Table(
     Column("seen_at", Float),
 )
 private_users = Table(
-    "private_users", metadata,
+    "private_users",
+    metadata,
     Column("id", String(64), primary_key=True),
     Column("username", String(80), unique=True, nullable=False),
     Column("salt", String(64), nullable=False),
     Column("password_hash", String(128), nullable=False),
 )
 private_sessions = Table(
-    "private_sessions", metadata,
+    "private_sessions",
+    metadata,
     Column("token_hash", String(64), primary_key=True),
     Column("user_id", String(64), nullable=False, index=True),
     Column("expires_at", Float, nullable=False),
 )
 private_login_attempts = Table(
-    "private_login_attempts", metadata,
+    "private_login_attempts",
+    metadata,
     Column("id", String(64), primary_key=True),
     Column("username", String(80), nullable=False, index=True),
     Column("created_at", Float, nullable=False),
 )
 private_projects = Table(
-    "private_projects", metadata,
+    "private_projects",
+    metadata,
     Column("id", String(64), primary_key=True),
     Column("encrypted_name", LargeBinary, nullable=False),
     Column("owner_id", String(64), nullable=False),
     Column("created_at", Float, nullable=False),
 )
 private_memberships = Table(
-    "private_memberships", metadata,
+    "private_memberships",
+    metadata,
     Column("project_id", String(64), primary_key=True),
     Column("user_id", String(64), primary_key=True),
     Column("role", String(20), nullable=False),
 )
 private_documents = Table(
-    "private_documents", metadata,
+    "private_documents",
+    metadata,
     Column("id", String(64), primary_key=True),
     Column("project_id", String(64), nullable=False, index=True),
     Column("encrypted_name", LargeBinary, nullable=False),
@@ -125,11 +131,40 @@ private_documents = Table(
     Column("created_at", Float, nullable=False),
 )
 private_events = Table(
-    "private_events", metadata,
+    "private_events",
+    metadata,
     Column("id", String(64), primary_key=True),
     Column("actor_id", String(64), nullable=False),
     Column("action", String(40), nullable=False),
     Column("target_id", String(64), nullable=False),
+    Column("created_at", Float, nullable=False),
+)
+private_questions = Table(
+    "private_questions",
+    metadata,
+    Column("id", String(64), primary_key=True),
+    Column("project_id", String(64), nullable=False, index=True),
+    Column("document_id", String(64), nullable=False),
+    Column("document_sha256", String(64), nullable=False),
+    Column("encrypted_excerpt", LargeBinary, nullable=False),
+    Column("encrypted_question", LargeBinary, nullable=False),
+    Column("encrypted_impact", LargeBinary, nullable=False),
+    Column("revision", Integer, nullable=False),
+    Column("state", String(20), nullable=False),
+    Column("created_by", String(64), nullable=False),
+    Column("approved_by", String(64)),
+    Column("created_at", Float, nullable=False),
+)
+private_issues = Table(
+    "private_issues",
+    metadata,
+    Column("id", String(64), primary_key=True),
+    Column("project_id", String(64), nullable=False, index=True),
+    Column("number", Integer, nullable=False),
+    Column("question_count", Integer, nullable=False),
+    Column("encrypted_workbook", LargeBinary, nullable=False),
+    Column("sha256", String(64), nullable=False),
+    Column("issued_by", String(64), nullable=False),
     Column("created_at", Float, nullable=False),
 )
 

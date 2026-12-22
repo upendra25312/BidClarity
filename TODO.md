@@ -46,4 +46,6 @@ Updated: 2026-12-22. This list tracks implementation work; checked boxes require
 - [ ] Obtain and record client processing permission and the actual approved host, users, retention and device backup policy before real client files are used.
 - [ ] Validate the LAN stack on team devices: stable DNS and IP, Caddy internal certificate/root trust, firewall isolation, account separation, upload/download/deletion and recovery. Docker/Caddy were unavailable on this workstation.
 - [ ] Harden hostile-document parsing with process isolation and time/memory limits, then review private-mode security and backup/key recovery policy before a pilot.
-- [ ] Implement the private finding, manual clarification/revision approval and immutable export workflow with role enforcement. Current private mode is document intake only; no semantic validation is claimed.
+- [x] Add laptop folder selection/drop, preserving safe relative document paths and showing skipped files and partial imports.
+- [x] Add human-authored source-linked clarification drafts, revision-bound owner approval, digest-bound client preview and encrypted immutable XLSX issues; invalidate approvals when new documents arrive and remove derived records on deletion. Synthetic backend and mocked browser checks cover this path.
+- [ ] Build and evaluate private automatic finding/answer-reconciliation assistance if a client-approved local model or a defensible deterministic approach is chosen. Current questions are human-written and not semantically validated by the app.

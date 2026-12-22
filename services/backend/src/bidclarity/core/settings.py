@@ -28,14 +28,21 @@ class Settings(BaseSettings):
             if self.private_encryption_key_file:
                 if self.private_encryption_key:
                     raise ValueError("Choose either private encryption key or key file")
-                self.private_encryption_key = Path(self.private_encryption_key_file).read_text(encoding="utf-8").strip()
+                key_path = Path(self.private_encryption_key_file)
+                if not key_path.is_absolute():
+                    key_path = ROOT / key_path
+                self.private_encryption_key = key_path.read_text(encoding="utf-8").strip()
             try:
                 Fernet(self.private_encryption_key.encode())
             except (ValueError, TypeError) as exc:
                 raise ValueError("A valid private encryption key is required") from exc
             if self.database_url:
                 raise ValueError("Local private mode requires its isolated local database")
-            if not self.private_hostname or "/" in self.private_hostname or ":" in self.private_hostname:
+            if (
+                not self.private_hostname
+                or "/" in self.private_hostname
+                or ":" in self.private_hostname
+            ):
                 raise ValueError("Private hostname must be a hostname without scheme or port")
         return self
 

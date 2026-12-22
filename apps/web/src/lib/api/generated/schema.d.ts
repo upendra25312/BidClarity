@@ -416,6 +416,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/private/projects/{project_id}/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issues */
+        get: operations["issues_api_v1_private_projects__project_id__issues_get"];
+        put?: never;
+        /** Issue Questions */
+        post: operations["issue_questions_api_v1_private_projects__project_id__issues_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private/projects/{project_id}/issues/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Issue */
+        get: operations["preview_issue_api_v1_private_projects__project_id__issues_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private/projects/{project_id}/issues/{issue_id}/workbook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issue Workbook */
+        get: operations["issue_workbook_api_v1_private_projects__project_id__issues__issue_id__workbook_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/private/projects/{project_id}/members": {
         parameters: {
             query?: never;
@@ -427,6 +479,58 @@ export interface paths {
         put?: never;
         /** Add Member */
         post: operations["add_member_api_v1_private_projects__project_id__members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private/projects/{project_id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions */
+        get: operations["questions_api_v1_private_projects__project_id__questions_get"];
+        put?: never;
+        /** Draft Question */
+        post: operations["draft_question_api_v1_private_projects__project_id__questions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private/projects/{project_id}/questions/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Revise Question */
+        put: operations["revise_question_api_v1_private_projects__project_id__questions__question_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/private/projects/{project_id}/questions/{question_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Question */
+        post: operations["approve_question_api_v1_private_projects__project_id__questions__question_id__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1017,6 +1121,15 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["ClientRow"][];
         };
+        /** PrivateClientRow */
+        PrivateClientRow: {
+            /** Question */
+            question: string;
+            /** Reference */
+            reference: string;
+            /** Source Document */
+            source_document: string;
+        };
         /** PrivateDocumentDetail */
         PrivateDocumentDetail: {
             /**
@@ -1066,6 +1179,29 @@ export interface components {
              */
             model_calls: false;
         };
+        /** PrivateIssue */
+        PrivateIssue: {
+            /** Id */
+            id: string;
+            /** Number */
+            number: number;
+            /** Question Count */
+            question_count: number;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** PrivateIssueCommand */
+        PrivateIssueCommand: {
+            /** Preview Digest */
+            preview_digest: string;
+        };
+        /** PrivateIssuePreview */
+        PrivateIssuePreview: {
+            /** Digest */
+            digest: string;
+            /** Rows */
+            rows: components["schemas"]["PrivateClientRow"][];
+        };
         /** PrivateLoginCommand */
         PrivateLoginCommand: {
             /** Password */
@@ -1094,6 +1230,53 @@ export interface components {
         PrivateProjectCreate: {
             /** Name */
             name: string;
+        };
+        /** PrivateQuestion */
+        PrivateQuestion: {
+            /** Document Id */
+            document_id: string;
+            /** Document Sha256 */
+            document_sha256: string;
+            /** Excerpt */
+            excerpt: string;
+            /** Id */
+            id: string;
+            /** Impact */
+            impact: string;
+            /** Question */
+            question: string;
+            /** Revision */
+            revision: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "approved" | "stale";
+        };
+        /** PrivateQuestionApproval */
+        PrivateQuestionApproval: {
+            /** Expected Revision */
+            expected_revision: number;
+        };
+        /** PrivateQuestionCreate */
+        PrivateQuestionCreate: {
+            /** Document Id */
+            document_id: string;
+            /** Excerpt */
+            excerpt: string;
+            /** Impact */
+            impact: string;
+            /** Question */
+            question: string;
+        };
+        /** PrivateQuestionEdit */
+        PrivateQuestionEdit: {
+            /** Expected Revision */
+            expected_revision: number;
+            /** Impact */
+            impact: string;
+            /** Question */
+            question: string;
         };
         /** PrivateSessionInfo */
         PrivateSessionInfo: {
@@ -2138,6 +2321,143 @@ export interface operations {
             };
         };
     };
+    issues_api_v1_private_projects__project_id__issues_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateIssue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_questions_api_v1_private_projects__project_id__issues_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivateIssueCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateIssue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_issue_api_v1_private_projects__project_id__issues_preview_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateIssuePreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_workbook_api_v1_private_projects__project_id__issues__issue_id__workbook_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_member_api_v1_private_projects__project_id__members_post: {
         parameters: {
             query?: never;
@@ -2161,6 +2481,152 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    questions_api_v1_private_projects__project_id__questions_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateQuestion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_question_api_v1_private_projects__project_id__questions_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivateQuestionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateQuestion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revise_question_api_v1_private_projects__project_id__questions__question_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivateQuestionEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateQuestion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_question_api_v1_private_projects__project_id__questions__question_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                project_id: string;
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivateQuestionApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateQuestion"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from bidclarity.api.routes.private import router as private_router
 from bidclarity.api.routes.resources import router
+from bidclarity.application.private_questions import PrivateQuestions
 from bidclarity.application.private_vault import PrivateVault
 from bidclarity.application.service import Service
 from bidclarity.core.errors import DomainError
@@ -24,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     db = Database(settings.db_url())
     if settings.mode == "local_private":
         app.state.vault = PrivateVault(db, settings)
+        app.state.private_questions = PrivateQuestions(app.state.vault)
         app.include_router(private_router)
     else:
         app.state.service = Service(db, settings)

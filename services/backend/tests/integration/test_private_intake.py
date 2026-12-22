@@ -6,10 +6,12 @@ import pytest
 from cryptography.fernet import Fernet
 from docx import Document as WordDocument
 from fastapi.testclient import TestClient
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from pypdf import PdfWriter
 from sqlalchemy import select
 
+import bidclarity.core.settings as settings_module
+from bidclarity.application.private_questions import PrivateQuestions, safe_cell
 from bidclarity.application.private_vault import PrivateVault
 from bidclarity.core.settings import Settings
 from bidclarity.main import create_app
@@ -32,13 +34,17 @@ def private_client(tmp_path):
     vault.add_user("outsider", "synthetic-password-outsider")
     app = create_app(settings)
     app.state.vault = vault
+    app.state.private_questions = PrivateQuestions(vault)
     with TestClient(app, headers={"x-forwarded-proto": "https"}) as client:
         yield client, db
     db.engine.dispose()
 
 
 def login(client: TestClient, username: str) -> dict[str, str]:
-    response = client.post("/api/v1/private/login", json={"username": username, "password": f"synthetic-password-{username}"})
+    response = client.post(
+        "/api/v1/private/login",
+        json={"username": username, "password": f"synthetic-password-{username}"},
+    )
     assert response.status_code == 200
     return {"Authorization": f"Bearer {response.json()['token']}"}
 
@@ -56,10 +62,20 @@ def test_private_auth_membership_encryption_and_deletion(private_client):
     owner = login(client, "architect")
     reviewer = login(client, "reviewer")
     outsider = login(client, "outsider")
-    project = client.post("/api/v1/private/projects", headers=owner, json={"name": "Synthetic project A"}).json()
+    project = client.post(
+        "/api/v1/private/projects", headers=owner, json={"name": "Synthetic project A"}
+    ).json()
     url = f"/api/v1/private/projects/{project['id']}/documents"
     assert client.get(url, headers=outsider).status_code == 404
-    response = client.post(url, headers={**owner, "Content-Type": "application/octet-stream", "X-Document-Name": "synthetic.docx"}, content=synthetic_docx())
+    response = client.post(
+        url,
+        headers={
+            **owner,
+            "Content-Type": "application/octet-stream",
+            "X-Document-Name": "synthetic.docx",
+        },
+        content=synthetic_docx(),
+    )
     assert response.status_code == 201
     item = response.json()
     with db.transaction() as conn:
@@ -69,7 +85,14 @@ def test_private_auth_membership_encryption_and_deletion(private_client):
         assert b"synthetic.docx" not in row["encrypted_name"]
     assert client.get(f"{url}/{item['id']}", headers=outsider).status_code == 404
     assert client.get(f"{url}/{item['id']}", headers=reviewer).status_code == 404
-    assert client.post(f"/api/v1/private/projects/{project['id']}/members", headers=owner, json={"username": "reviewer"}).status_code == 204
+    assert (
+        client.post(
+            f"/api/v1/private/projects/{project['id']}/members",
+            headers=owner,
+            json={"username": "reviewer"},
+        ).status_code
+        == 204
+    )
     assert "Synthetic client" in client.get(f"{url}/{item['id']}", headers=reviewer).json()["text"]
     assert client.delete(f"{url}/{item['id']}", headers=reviewer).status_code == 403
     assert client.delete(f"{url}/{item['id']}", headers=owner).status_code == 204
@@ -80,18 +103,27 @@ def test_private_auth_membership_encryption_and_deletion(private_client):
 def test_private_upload_rejects_malformed_and_formula_content(private_client):
     client, _ = private_client
     owner = login(client, "architect")
-    project = client.post("/api/v1/private/projects", headers=owner, json={"name": "Synthetic project B"}).json()
+    project = client.post(
+        "/api/v1/private/projects", headers=owner, json={"name": "Synthetic project B"}
+    ).json()
     url = f"/api/v1/private/projects/{project['id']}/documents"
     base = {**owner, "Content-Type": "application/octet-stream", "X-Document-Name": "sample.pdf"}
     assert client.post(url, headers=base, content=b"not a PDF").status_code == 422
-    assert client.post(url, headers={**base, "X-Document-Name": "../secret.pdf"}, content=b"%PDF-bad").status_code == 422
+    assert (
+        client.post(
+            url, headers={**base, "X-Document-Name": "../secret.pdf"}, content=b"%PDF-bad"
+        ).status_code
+        == 422
+    )
     assert client.post(url, headers=base, content=b"a" * (8 * 1024 * 1024 + 1)).status_code == 413
     book = Workbook()
     book.active["A1"] = "Synthetic note"
-    book.active["A2"] = "=HYPERLINK(\"https://invalid.example\")"
+    book.active["A2"] = '=HYPERLINK("https://invalid.example")'
     stream = BytesIO()
     book.save(stream)
-    response = client.post(url, headers={**base, "X-Document-Name": "sample.xlsx"}, content=stream.getvalue())
+    response = client.post(
+        url, headers={**base, "X-Document-Name": "sample.xlsx"}, content=stream.getvalue()
+    )
     assert response.status_code == 201
     assert response.json()["extraction_status"] == "partial"
     assert "formula not processed" in response.json()["unprocessed"][0]
@@ -114,7 +146,175 @@ def test_private_mode_fails_closed_without_policy_and_rejects_wrong_host(private
         Settings(mode="local_private", private_encryption_key=Fernet.generate_key().decode())
     assert client.post("/api/v1/sessions").status_code == 404
     assert client.get("/api/v1/private/health", headers={"host": "evil.example"}).status_code == 403
-    assert client.get("/api/v1/private/health", headers={"x-forwarded-proto": "http"}).status_code == 403
+    assert (
+        client.get("/api/v1/private/health", headers={"x-forwarded-proto": "http"}).status_code
+        == 403
+    )
     for _ in range(5):
-        assert client.post("/api/v1/private/login", json={"username": "architect", "password": "wrong-password"}).status_code == 401
-    assert client.post("/api/v1/private/login", json={"username": "architect", "password": "wrong-password"}).status_code == 429
+        assert (
+            client.post(
+                "/api/v1/private/login",
+                json={"username": "architect", "password": "wrong-password"},
+            ).status_code
+            == 401
+        )
+    assert (
+        client.post(
+            "/api/v1/private/login", json={"username": "architect", "password": "wrong-password"}
+        ).status_code
+        == 429
+    )
+
+
+def test_private_relative_key_file_resolves_from_repository_root(tmp_path, monkeypatch):
+    key = Fernet.generate_key().decode()
+    (tmp_path / "private.key").write_text(key, encoding="utf-8")
+    monkeypatch.setattr(settings_module, "ROOT", tmp_path)
+    settings = Settings(
+        mode="local_private",
+        private_processing_approved=True,
+        private_encryption_key_file="private.key",
+    )
+    assert settings.private_encryption_key == key
+
+
+def test_private_client_workbook_text_escapes_formula_prefixes():
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet["A1"] = safe_cell('=HYPERLINK("https://invalid.example")')
+    stream = BytesIO()
+    book.save(stream)
+    reopened = load_workbook(BytesIO(stream.getvalue()))
+    cell = reopened.active["A1"]
+    assert cell.data_type == "s"
+    assert cell.value.startswith("'")
+
+
+def test_private_folder_sources_question_revision_and_immutable_issue(private_client):
+    client, _ = private_client
+    owner = login(client, "architect")
+    reviewer = login(client, "reviewer")
+    outsider = login(client, "outsider")
+    project = client.post(
+        "/api/v1/private/projects", headers=owner, json={"name": "Synthetic London migration"}
+    ).json()
+    base = f"/api/v1/private/projects/{project['id']}"
+    document = client.post(
+        f"{base}/documents",
+        headers={
+            **owner,
+            "Content-Type": "application/octet-stream",
+            "X-Document-Name": "Customer-X/RFP/scope.docx",
+        },
+        content=synthetic_docx(),
+    )
+    assert document.status_code == 201
+    doc_id = document.json()["id"]
+    assert (
+        client.post(
+            f"{base}/documents",
+            headers={
+                **owner,
+                "Content-Type": "application/octet-stream",
+                "X-Document-Name": "../scope.docx",
+            },
+            content=synthetic_docx(),
+        ).status_code
+        == 422
+    )
+    assert (
+        client.get(f"{base}/documents/{doc_id}/original", headers=owner).headers[
+            "content-disposition"
+        ]
+        == 'attachment; filename="scope.docx"'
+    )
+    assert (
+        client.post(f"{base}/members", headers=owner, json={"username": "reviewer"}).status_code
+        == 204
+    )
+    draft = client.post(
+        f"{base}/questions",
+        headers=reviewer,
+        json={
+            "document_id": doc_id,
+            "excerpt": "Synthetic client requires disaster recovery.",
+            "question": "Please confirm the RTO and RPO for each migrated workload.",
+            "impact": "Recovery design and capacity",
+        },
+    )
+    assert draft.status_code == 201
+    question_id = draft.json()["id"]
+    assert client.get(f"{base}/questions", headers=outsider).status_code == 404
+    assert (
+        client.post(
+            f"{base}/questions",
+            headers=owner,
+            json={
+                "document_id": doc_id,
+                "excerpt": "Not in the source document",
+                "question": "Please confirm the recovery location.",
+                "impact": "Recovery architecture",
+            },
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"{base}/questions/{question_id}/approve",
+            headers=reviewer,
+            json={"expected_revision": 1},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            f"{base}/questions/{question_id}/approve", headers=owner, json={"expected_revision": 1}
+        ).status_code
+        == 200
+    )
+    assert client.get(f"{base}/issues/preview", headers=reviewer).status_code == 403
+    preview = client.get(f"{base}/issues/preview", headers=owner)
+    assert preview.status_code == 200
+    assert preview.json()["rows"][0]["source_document"] == "scope.docx"
+    issued = client.post(
+        f"{base}/issues", headers=owner, json={"preview_digest": preview.json()["digest"]}
+    )
+    assert issued.status_code == 201
+    issue_id = issued.json()["id"]
+    original = client.get(f"{base}/issues/{issue_id}/workbook", headers=owner).content
+    book = load_workbook(BytesIO(original))
+    sheet = book.active
+    assert sheet is not None
+    assert sheet["B2"].value == "Please confirm the RTO and RPO for each migrated workload."
+    assert "Recovery design" not in original.decode("latin-1")
+    book.close()
+    revised = client.put(
+        f"{base}/questions/{question_id}",
+        headers=owner,
+        json={
+            "expected_revision": 1,
+            "question": "Please confirm workload RTO, RPO and recovery region.",
+            "impact": "Recovery design and capacity",
+        },
+    )
+    assert revised.status_code == 200
+    assert revised.json()["state"] == "draft"
+    assert (
+        client.post(
+            f"{base}/questions/{question_id}/approve", headers=owner, json={"expected_revision": 1}
+        ).status_code
+        == 409
+    )
+    assert (
+        client.post(
+            f"{base}/issues", headers=owner, json={"preview_digest": preview.json()["digest"]}
+        ).status_code
+        == 409
+    )
+    assert client.get(f"{base}/issues/{issue_id}/workbook", headers=owner).content == original
+    assert client.delete(f"{base}/documents/{doc_id}", headers=owner).status_code == 204
+    assert client.get(f"{base}/issues/{issue_id}/workbook", headers=owner).status_code == 404
+    assert client.get(f"{base}/questions", headers=owner).json() == []
+    assert client.delete(f"{base}", headers=owner).status_code == 204
+    assert client.get(f"{base}/issues/{issue_id}/workbook", headers=owner).status_code == 404

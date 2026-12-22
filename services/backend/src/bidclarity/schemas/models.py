@@ -64,6 +64,56 @@ class PrivateHealth(Model):
     model_calls: Literal[False] = False
 
 
+class PrivateQuestionCreate(Model):
+    document_id: str
+    excerpt: str = Field(min_length=12, max_length=800)
+    question: str = Field(min_length=15, max_length=2000)
+    impact: str = Field(min_length=5, max_length=500)
+
+
+class PrivateQuestionEdit(Model):
+    expected_revision: int = Field(ge=1)
+    question: str = Field(min_length=15, max_length=2000)
+    impact: str = Field(min_length=5, max_length=500)
+
+
+class PrivateQuestionApproval(Model):
+    expected_revision: int = Field(ge=1)
+
+
+class PrivateQuestion(Model):
+    id: str
+    document_id: str
+    document_sha256: str
+    excerpt: str
+    question: str
+    impact: str
+    revision: int
+    state: Literal["draft", "approved", "stale"]
+
+
+class PrivateIssue(Model):
+    id: str
+    number: int
+    sha256: str
+    question_count: int
+
+
+class PrivateClientRow(Model):
+    reference: str
+    question: str
+    source_document: str
+
+
+class PrivateIssuePreview(Model):
+    digest: str
+    rows: list[PrivateClientRow]
+
+
+class PrivateIssueCommand(Model):
+    preview_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class CreateOpportunity(Model):
     idempotency_key: str = Field(min_length=8, max_length=100)
     name: str = Field(min_length=1, max_length=120)

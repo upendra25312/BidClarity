@@ -1,6 +1,6 @@
 # BidClarity
 
-BidClarity is a browser workbench for reviewing unresolved Azure bid decisions. This repository currently runs a **synthetic fixture demo**: it selects a server-owned sample pack, extracts line anchors using a small Markdown grammar, drafts sample findings, supports human review, issues a client-safe Excel register, and records a partial answer with targeted stale marking. It does not perform live AI analysis or accept private documents.
+BidClarity is a browser workbench for reviewing unresolved Azure bid decisions. Its default **synthetic fixture demo** selects a server-owned sample pack, extracts line anchors, drafts sample findings, supports human review, issues a client-safe Excel register, and records a partial answer. A separate gated local private mode accepts customer documents; the public demo does not.
 
 ## Public website
 
@@ -20,17 +20,11 @@ If uv cannot write its normal cache, set `UV_CACHE_DIR` to a writable folder ins
 
 `npm run dev` instead uses `compose.dev.yml` with PostgreSQL and requires Docker Compose. This workstation has not exercised that stack. `npm run demo:reset` clears only the default local SQLite fixture data; stop the worker first. The reset command refuses an explicit database URL.
 
-## Private document intake (experimental)
+## Laptop private workspace (experimental)
 
-`BC_MODE=local_private` is a separate, disabled-by-default mode for authenticated team accounts. It stores PDF, DOCX and XLSX originals and extracted text encrypted in an isolated local SQLite database, shows extraction gaps, scopes every document to a project membership, records metadata-only access events, and supports document/project deletion. It makes **no model calls**, does not run the fixture analysis pipeline, and does not yet draft findings or export private clarification registers. Do not treat extracted text as a complete or semantically validated reading of a bid pack.
+`BC_MODE=local_private` runs on the user's laptop at `http://127.0.0.1:3000/private`. Select or drop a customer project folder; supported PDF, DOCX and XLSX files are copied into an encrypted local SQLite database under ignored `.local/`. The original folder remains where it was. Team members can inspect extraction gaps, write questions against exact document excerpts, revise drafts, and have the project owner approve, preview and issue an immutable client XLSX register. The server binds issue to the preview digest. Adding a document stales approved questions for review. It makes **no model calls** and does not run the synthetic finding pipeline. The questions are human-written; the system does not semantically validate the bid or decide which questions are necessary.
 
-The mode requires explicit client processing approval, a protected encryption key, operator-created accounts and trusted HTTPS for team access. `docs/private-mode.md` has setup and security limits. No real client document was used in development. The LAN Compose stack and certificate trust have not been tested on this workstation, so it is **not cleared for a client pilot** yet.
-
-## Private document intake (experimental)
-
-`BC_MODE=local_private` is a separate, disabled-by-default mode for authenticated team accounts. It stores PDF, DOCX and XLSX originals and extracted text encrypted in an isolated local SQLite database, shows extraction gaps, scopes every document to a project membership, records metadata-only access events, and supports document/project deletion. It makes **no model calls**, does not run the fixture analysis pipeline, and does not yet draft findings or export private clarification registers. Do not treat extracted text as a complete or semantically validated reading of a bid pack.
-
-The mode requires explicit client processing approval, a protected encryption key, operator-created accounts and trusted HTTPS for team access. `docs/private-mode.md` has setup and security limits. No real client document was used in development. The LAN Compose stack and certificate trust have not been tested on this workstation, so it is **not cleared for a client pilot** yet.
+Client permission, a protected encryption key and operator-created accounts are required for real files. The same-laptop path binds to loopback; the optional team LAN path requires trusted HTTPS and has not been validated on this workstation. See [private-mode setup](docs/private-mode.md). No real client document was used in development, and this is **not cleared for a client pilot** yet.
 
 ## Checks
 
