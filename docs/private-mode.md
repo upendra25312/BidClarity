@@ -34,10 +34,13 @@ Open `http://127.0.0.1:3000/private` only on the host laptop. Use the owner acco
 
 Example operator variables, after approval and trust setup:
 
+On a fresh Windows laptop, create the host key once with `npm.cmd run private:admin -- generate-key` before running the preflight. This command refuses an existing key and refuses a nonempty `.local` directory with broad permissions; review existing data and restore its original key if present. It does not create a Docker user account. The container `add-user` command below creates that account after the separate container database migration.
+
 ```powershell
 $env:BC_PRIVATE_PROCESSING_APPROVED = 'true'
 $env:BC_PRIVATE_HOSTNAME = 'bidclarity.internal'
 $env:BC_PRIVATE_LAN_IP = '192.168.1.10'
+npm.cmd run private:admin -- generate-key # first setup only; skip when the original key exists
 npm.cmd run private:lan-preflight
 docker compose -f compose.private.yml up --build -d
 docker compose -f compose.private.yml run --rm api python -m bidclarity.private_admin add-user architect

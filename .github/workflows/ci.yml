@@ -36,6 +36,12 @@ jobs:
         with: {version: '0.13.8'}
       - run: npm ci
       - run: uv sync --project services/backend --locked
+      - name: Validate private Compose configuration without starting containers
+        run: docker compose -f compose.private.yml config --quiet
+        env:
+          BC_PRIVATE_PROCESSING_APPROVED: 'false'
+          BC_PRIVATE_HOSTNAME: bidclarity.test.invalid
+          BC_PRIVATE_LAN_IP: 127.0.0.1
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run contracts:check

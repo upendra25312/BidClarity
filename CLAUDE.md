@@ -44,6 +44,8 @@ Native state ACL extension (2026-12-23): On Windows, an empty `.local` directory
 
 Publication check: source commit `02b33a0` reached `origin/main`; GitHub Actions run `51339439594` completed successfully. GitHub's Linux runner skipped the Windows-only ACL test, which passed locally. This is source verification, not a client-data pilot approval.
 
+LAN readiness follow-up (2026-12-23): This laptop has no Docker, Caddy or WSL distribution, so the real two-device HTTPS pilot remains open. The operator guide now creates the host key before preflight and distinguishes the separate Docker account setup. CI will parse the private Compose file without launching containers; lint and security scan passed locally. Existing ignored `.local` data and its unsafe ACL were not changed. Do not describe this configuration check as LAN validation.
+
 1. Follow the unchecked items in `TODO.md`. The six draft packs, AI perspective review and lockfile install checks are complete. Human label/owner review, PostgreSQL execution, license selection and private-processing decisions remain open. Do not claim semantic thresholds from agent-draft fixtures.
 2. Put adapter code in `services/backend/src/bidclarity/integrations`; keep domain code independent of MCP and HTTP routes. Generate HTTP contracts if schemas change.
 3. Run the relevant root checks, then record exact commands, results, and unresolved limits in `docs/implementation-status.md` and update `TODO.md`.
