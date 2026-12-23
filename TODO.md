@@ -11,6 +11,7 @@ Updated: 2026-12-23. This list tracks implementation work; checked boxes require
 - [x] Run a synthetic live folder-to-question-to-workbook smoke against the local frontend and backend without cloud services. Keep this browser test explicitly opt-in so fixture CI cannot use private uploads.
 - [x] Run lint, dual-platform typecheck, contracts, backend tests, fixture browser tests, live synthetic browser smoke and repository security check; record commands, results and limits in `docs/implementation-status.md` and `CLAUDE.md`.
 - [x] Review key, backup and deletion behavior in code and record the actual application boundary and residual risks.
+- [ ] Add and test a Windows key-file ACL preflight on a disposable synthetic key; reject an unexpectedly readable key before private startup.
 - [ ] Agree device backup, key recovery, downloaded-copy deletion and Windows key-file access controls with the operator and client before real data.
 - [ ] Obtain client processing approval before any real customer project folder is used; validate LAN HTTPS on actual team devices only if shared access is required.
 
