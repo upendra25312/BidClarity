@@ -2,6 +2,8 @@
 
 Updated: 2026-12-23. This list tracks implementation work; checked boxes require actual evidence in `docs/implementation-status.md`.
 
+Current six-item pass: the first three private-pilot gates remain open pending a Docker-equipped host and client/operator decisions; the six-pack reference set and its independent review remain open; the repository license was selected and implemented. See `docs/private-pilot-readiness.md`, `evals/review-status.md` and the latest implementation-status entry. This pass used synthetic files only.
+
 ## Active laptop private-mode sequence (2026-12-23)
 
 - [x] Enforce a Windows parser process memory limit with a Job Object; fail closed if the limit cannot be installed. A synthetic exhaustion child was blocked on this workstation.
@@ -17,9 +19,9 @@ Updated: 2026-12-23. This list tracks implementation work; checked boxes require
 - [x] Add a Windows host-side key and data-directory preflight for the prepared Docker LAN path. The synthetic Windows test passed; actual Docker and team-device validation remain separate.
 - [x] Validate the private Compose configuration without starting containers, and document first-time LAN key creation before preflight. GitHub Actions run `51341470184` passed the config step and full workflow.
 - [x] Write a synthetic two-account LAN acceptance runbook covering certificate trust, HTTPS health, before/after invitation access, owner-only deletion and cleanup. Runtime execution remains open.
-- [ ] Validate the documented LAN startup on a Windows host with Docker/Caddy, internal certificate trust and two team accounts when an approved test environment is available.
-- [ ] Agree device backup, key recovery, downloaded-copy deletion and Windows key-file access controls with the operator and client before real data.
-- [ ] Obtain client processing approval before any real customer project folder is used; validate LAN HTTPS on actual team devices only if shared access is required.
+- [ ] Validate the documented LAN startup on this Windows laptop after Docker is installed, with an internal certificate and a second device using two synthetic accounts. The current `.local` ACL also requires operator review; no LAN runtime test has passed.
+- [ ] Agree device backup, key recovery, downloaded-copy deletion and Windows key-file access controls with the operator and client before real data. The public-safe decision worksheet is ready in `docs/private-pilot-readiness.md`.
+- [ ] Obtain client processing approval before any real customer project folder is used; validate LAN HTTPS on actual team devices only if shared access is required. Approval has not been supplied.
 
 ## GitHub Pages request
 
@@ -47,18 +49,18 @@ Updated: 2026-12-23. This list tracks implementation work; checked boxes require
     - [x] Run the fixed public topic in a leased worker job, then stage only a validated result.
     - [x] Test the request-to-worker-to-review path with mocked public research, degraded research, cancellation and unchanged fixture defaults; regenerate contracts and record checks.
     - [x] Run an isolated live request-to-worker public Learn smoke: two search/fetch calls staged one candidate awaiting review. Human applicability review remains unverified.
-- [ ] Create three development and three held-out synthetic packs with the plan's labels and contamination record; obtain human review before claiming semantic metrics. (In progress)
+- [ ] Create three development and three held-out synthetic packs with the plan's labels and contamination record; obtain human review before claiming semantic metrics. Packs and draft labels are complete; a second AI perspective pass inspected 30 gap sources and 12 answer cases, but human review remains open.
   - [x] Author six human-readable synthetic packs spanning platform/networking, applications/integration, data/AI and operations, including mixed documents and amendments.
   - [x] Add draft labels for 30 material gaps (15 held-out), answered/irrelevant/deferred cases, 12 answer-closure cases and 30 owner candidates. None is agreed by a human reviewer.
   - [x] Add dataset validation, provisional hashes and a contamination record; run checks without claiming semantic performance.
   - [x] Complete a documented AI presales perspective review of all six draft packs, correct identified labels, and record held-out edits. This is not independent human sign-off.
-  - [ ] Obtain independent human review of labels and owner agreements before freezing a release reference set or measuring thresholds.
+  - [ ] Obtain independent human review of labels and owner agreements before freezing a release reference set or measuring thresholds. Four cases needing adjudication are listed in `evals/review-status.md`; no AI pass counts as this sign-off.
 - [x] Verify a fresh locked install and PostgreSQL path through CI or a suitable local environment.
   - [x] Verify isolated offline `npm ci` and `uv sync --locked` against the committed lockfiles without replacing workspace dependencies.
   - [x] Observe PostgreSQL migration/integration checks in GitHub Actions run `51089282074`; the step passed. Docker and PostgreSQL remain unavailable locally.
 - [x] Verify full GitHub Actions after removing the forced offline backend build. Run `51090094409` passed locked installs, PostgreSQL, audit, build and three browser tests.
 - [x] Publish the committed source to the owner-provided GitHub repository and verify `origin/main` at `061190b`. After the initial HTTP 403, the owner signed in as `upendra25312`; `git push -u origin main` succeeded on 2026-12-22. GitHub Actions was queued at verification time.
-- [ ] Decide the repository license (owner decision). No license has been chosen.
+- [x] Choose and apply the repository license after the owner delegated the decision: MIT in root `LICENSE`, README and package metadata. Dependencies retain their own terms.
 - [x] Record private-mode choices: separate team accounts over the LAN, laptop-hosted storage, no model calls, delete on demand, no application backup, and an internal TLS certificate trusted by each device.
 - [x] Build an opt-in private intake path with named accounts, project membership, encrypted local documents, bounded PDF/DOCX/XLSX extraction, download and deletion. Keep fixture routes and public Pages separate.
 - [x] Verify the local private API and mocked browser path with synthetic documents. This does not validate a real LAN deployment or real client content.

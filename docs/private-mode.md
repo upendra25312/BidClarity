@@ -2,6 +2,8 @@
 
 **Status:** experimental local document and manual clarification workflow, disabled by default. It has not been approved for real client data. The owner chose separate team accounts, no model calls, delete on demand and no application backup. Client processing approval and a team pilot test still need to be recorded before using real documents.
 
+Use the [private pilot decision record](private-pilot-readiness.md) to collect the remaining operator and client decisions outside this public source repository.
+
 ## What works
 
 - An operator provisions named users locally. Passwords are entered at a hidden prompt, stored with salted scrypt hashes, and never passed as CLI arguments. Login creates a short-lived bearer session; repeated failed attempts are throttled.

@@ -2,6 +2,7 @@
 name = "bidclarity"
 version = "0.1.0"
 description = "Bid scope review workbench with synthetic workflow and gated local private intake"
+license = "MIT"
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "fastapi>=0.115,<1",

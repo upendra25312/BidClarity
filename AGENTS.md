@@ -12,4 +12,4 @@ Read `docs/BidClarity_Delivery_Plan.md` (product specification) and
 - Run relevant root checks and record actual results and limitations in
   `docs/implementation-status.md`. Never describe fixture mechanics as semantic validation.
 
-No license was present at bootstrap. Licensing remains an owner decision.
+No license was present at bootstrap. The owner delegated the license choice on 2026-12-23; the selected repository license is in `LICENSE`.
