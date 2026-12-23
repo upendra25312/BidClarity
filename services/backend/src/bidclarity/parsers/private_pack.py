@@ -44,7 +44,7 @@ def extract_private_isolated(name: str, data: bytes) -> tuple[str, str, list[str
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except OSError as exc:
         raise DomainError("Local document parser could not start", 503) from exc

@@ -256,7 +256,8 @@ async function main() {
     ]);
   } else if (command === "typecheck") {
     bin("typescript", "bin/tsc", ["--noEmit", "-p", "apps/web/tsconfig.json"]);
-    py(["-m", "mypy", "src/bidclarity"]);
+    py(["-m", "mypy", "--platform", "linux", "src/bidclarity"]);
+    py(["-m", "mypy", "--platform", "win32", "src/bidclarity"]);
   } else if (command === "test")
     py([
       "-m",

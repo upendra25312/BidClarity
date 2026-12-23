@@ -24,6 +24,8 @@ Publication check: source commit `5585aac` reached `origin/main`; GitHub Actions
 
 Parser isolation update (2026-12-23): private extraction now runs in a short-lived subprocess with a ten-second timeout, bounded output and filtered environment, so it receives no `BC_` credentials. Unix applies CPU and address-space limits; Windows has no validated hard memory cap. Synthetic timeout and no-storage tests pass. Real client use remains blocked by permission, device/key/backup review, Windows parser memory isolation and any required LAN validation. No model or provider call was added.
 
+GitHub CI for parser commit `cea917e` failed Linux mypy on the Windows-only `CREATE_NO_WINDOW` attribute. A guarded `getattr` lookup fixed the cross-platform type error. Root `typecheck` now runs mypy against both Linux and Windows. Both targets, lint and 47 synthetic backend tests passed locally. Publish and verify the correction before claiming CI success for this milestone.
+
 1. Follow the unchecked items in `TODO.md`. The six draft packs, AI perspective review and lockfile install checks are complete. Human label/owner review, PostgreSQL execution, license selection and private-processing decisions remain open. Do not claim semantic thresholds from agent-draft fixtures.
 2. Put adapter code in `services/backend/src/bidclarity/integrations`; keep domain code independent of MCP and HTTP routes. Generate HTTP contracts if schemas change.
 3. Run the relevant root checks, then record exact commands, results, and unresolved limits in `docs/implementation-status.md` and update `TODO.md`.
