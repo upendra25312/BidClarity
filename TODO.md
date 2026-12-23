@@ -13,7 +13,9 @@ Updated: 2026-12-23. This list tracks implementation work; checked boxes require
 - [x] Review key, backup and deletion behavior in code and record the actual application boundary and residual risks.
 - [x] Add and test a native Windows key-file ACL preflight: create new keys with restricted access before writing, reject inherited or unexpected readers on startup, and reject direct environment keys.
 - [x] Run root lint, dual-platform typecheck, 49 backend tests, contracts, build, fixture browser suite and security check after the ACL change; record results and limits.
-- [ ] Check and enforce access controls for the containing `.local` directory and SQLite files; add a Windows host-side key check before any Docker LAN pilot.
+- [x] Protect and check a new native `.local` directory, and reject broad ACLs on an existing directory or private SQLite/WAL files without changing existing local data. Verified with a synthetic Windows test; the existing ignored `.local` was preserved.
+- [x] Add a Windows host-side key and data-directory preflight for the prepared Docker LAN path. The synthetic Windows test passed; actual Docker and team-device validation remain separate.
+- [ ] Validate the documented LAN startup on a Windows host with Docker/Caddy, internal certificate trust and two team accounts when an approved test environment is available.
 - [ ] Agree device backup, key recovery, downloaded-copy deletion and Windows key-file access controls with the operator and client before real data.
 - [ ] Obtain client processing approval before any real customer project folder is used; validate LAN HTTPS on actual team devices only if shared access is required.
 

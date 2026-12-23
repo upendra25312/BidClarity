@@ -264,6 +264,8 @@ async function main() {
     console.log(
       "Local private account ready. Run npm run dev:private, then open http://127.0.0.1:3000/private on this laptop.",
     );
+  } else if (command === "private:lan-preflight") {
+    py(["-m", "bidclarity.private_admin", "prepare-lan-host"]);
   } else if (command === "db:migrate") migrate();
   else if (command === "private:admin")
     py(["-m", "bidclarity.private_admin", ...process.argv.slice(3)]);

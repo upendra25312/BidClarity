@@ -26,6 +26,7 @@ If uv cannot write its normal cache, set `UV_CACHE_DIR` to a writable folder ins
 
 Client permission, a protected encryption key and operator-created accounts are required for real files. On a new approved laptop, `npm run private:setup -- <username>` creates the local key and first account, then `npm run dev:private` starts the loopback app. The optional team LAN path requires trusted HTTPS and has not been validated on this workstation. See [private-mode setup](docs/private-mode.md). No real client document was used in development, and this is **not cleared for a client pilot** yet.
 On native Windows, setup restricts the new key file before writing it, and private startup rejects inherited or unexpected read permissions. The application still needs an approved device backup, database directory and key recovery policy.
+Native Windows startup also checks the `.local` directory and existing private SQLite files. The prepared Docker LAN path has a host preflight command in the [private-mode guide](docs/private-mode.md); Docker and team-device behavior remain unverified.
 
 ## Checks
 

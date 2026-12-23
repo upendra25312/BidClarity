@@ -5,7 +5,11 @@ from cryptography.fernet import Fernet
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from bidclarity.core.windows_key_acl import validate_windows_key_acl
+from bidclarity.core.windows_key_acl import (
+    validate_windows_key_acl,
+    validate_windows_private_data_file,
+    validate_windows_private_directory,
+)
 
 ROOT = Path(__file__).resolve().parents[5]
 
@@ -28,7 +32,9 @@ class Settings(BaseSettings):
             if not self.private_processing_approved:
                 raise ValueError("Private processing policy approval is required")
             if not self.private_encryption_key_file or self.private_encryption_key:
-                raise ValueError("Local private mode requires a key file, not a direct environment key")
+                raise ValueError(
+                    "Local private mode requires a key file, not a direct environment key"
+                )
             key_path = Path(self.private_encryption_key_file)
             if not key_path.is_absolute():
                 key_path = ROOT / key_path
@@ -52,6 +58,10 @@ class Settings(BaseSettings):
         if self.mode == "local_private":
             path = ROOT / ".local" / "bidclarity-private.db"
             path.parent.mkdir(parents=True, exist_ok=True)
+            validate_windows_private_directory(path.parent)
+            for existing in (path, Path(f"{path}-wal"), Path(f"{path}-shm")):
+                if existing.exists() or existing.is_symlink():
+                    validate_windows_private_data_file(existing)
             return f"sqlite:///{path.as_posix()}"
         if self.database_url:
             return self.database_url

@@ -17,14 +17,22 @@ import bidclarity.core.settings as settings_module
 from bidclarity.application.private_questions import PrivateQuestions, safe_cell
 from bidclarity.application.private_vault import PrivateVault
 from bidclarity.core.settings import Settings
-from bidclarity.core.windows_key_acl import restrict_new_key, validate_windows_key_acl
+from bidclarity.core.windows_key_acl import (
+    prepare_private_directory,
+    restrict_new_key,
+    validate_windows_key_acl,
+    validate_windows_private_data_file,
+    validate_windows_private_directory,
+)
 from bidclarity.main import create_app
 from bidclarity.parsers import private_pack
 from bidclarity.persistence.database import Database, metadata, private_documents
 
 
 @pytest.fixture
-def private_client(tmp_path):
+def private_client(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_module, "ROOT", tmp_path)
+    prepare_private_directory(tmp_path / ".local")
     key_path = tmp_path / "private.key"
     key_path.write_text(Fernet.generate_key().decode(), encoding="utf-8")
     restrict_new_key(key_path)
@@ -229,6 +237,65 @@ def test_windows_generated_key_rejects_unexpected_readers(tmp_path, monkeypatch)
             private_processing_approved=True,
             private_encryption_key_file=".local/private.key",
         )
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file ACL API")
+def test_windows_private_directory_and_database_acl_preflight(tmp_path, monkeypatch):
+    from bidclarity import private_admin
+
+    existing = tmp_path / "existing"
+    existing.mkdir()
+    (existing / "preserve.txt").write_text("synthetic", encoding="utf-8")
+    with pytest.raises(ValueError, match="existing content"):
+        prepare_private_directory(existing)
+    assert (existing / "preserve.txt").read_text(encoding="utf-8") == "synthetic"
+
+    root = tmp_path / "new-install"
+    root.mkdir()
+    monkeypatch.setattr(private_admin, "ROOT", root)
+    monkeypatch.setattr(settings_module, "ROOT", root)
+    monkeypatch.setattr(sys, "argv", ["private_admin", "generate-key"])
+    private_admin.main()
+    local = root / ".local"
+    validate_windows_private_directory(local)
+    settings = Settings(
+        mode="local_private",
+        private_processing_approved=True,
+        private_encryption_key_file=".local/private.key",
+    )
+    database = local / "bidclarity-private.db"
+    database.write_bytes(b"synthetic database placeholder")
+    wal = local / "bidclarity-private.db-wal"
+    wal.write_bytes(b"synthetic WAL placeholder")
+    validate_windows_private_data_file(database)
+    validate_windows_private_data_file(wal)
+    assert settings.db_url().endswith("bidclarity-private.db")
+
+    monkeypatch.setattr(sys, "argv", ["private_admin", "prepare-lan-host"])
+    private_admin.main()
+    host_data = local / "private-data"
+    validate_windows_private_directory(host_data)
+    host_database = host_data / "bidclarity-private.db"
+    host_database.write_bytes(b"synthetic host database placeholder")
+    changed = subprocess.run(
+        ["icacls", str(host_database), "/grant", "*S-1-1-0:(R)"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert changed.returncode == 0, changed.stderr
+    with pytest.raises(ValueError, match="permissions"):
+        private_admin.main()
+
+    changed = subprocess.run(
+        ["icacls", str(database), "/grant", "*S-1-1-0:(R)"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert changed.returncode == 0, changed.stderr
+    with pytest.raises(ValueError, match="permissions"):
+        settings.db_url()
 
 
 def test_private_client_workbook_text_escapes_formula_prefixes():

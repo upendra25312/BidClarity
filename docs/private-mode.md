@@ -15,6 +15,7 @@
 ## Same-laptop development check
 
 Run these only after client approval and local security review. On PowerShell, use `npm.cmd` if scripts are blocked. The key file and database stay under ignored `.local/`. On a new laptop with no private database or key, the one-time setup command creates the key, applies migrations and prompts for the first account password. If a private database exists but its key is missing, setup stops so it cannot silently replace the key.
+On native Windows, setup also protects an empty `.local` directory before writing the key. If `.local` already contains files and has broad permissions, setup stops without changing those files. An operator must review and secure that directory before using private mode.
 
 ```powershell
 $env:BC_PRIVATE_PROCESSING_APPROVED = 'true'
@@ -37,14 +38,16 @@ Example operator variables, after approval and trust setup:
 $env:BC_PRIVATE_PROCESSING_APPROVED = 'true'
 $env:BC_PRIVATE_HOSTNAME = 'bidclarity.internal'
 $env:BC_PRIVATE_LAN_IP = '192.168.1.10'
+npm.cmd run private:lan-preflight
 docker compose -f compose.private.yml up --build -d
 docker compose -f compose.private.yml run --rm api python -m bidclarity.private_admin add-user architect
 ```
 
 The browser URL would be `https://bidclarity.internal/private` if that hostname and certificate are correctly configured. The hostname and IP above are examples, not a deployed service. Inspect the generated root certificate at `/data/caddy/pki/authorities/local/root.crt` in the Caddy container and distribute it through an approved channel. Verify hostname resolution, certificate trust, login, cross-account denial, upload, deletion and backup settings on the actual team devices before pilot use. Docker/Caddy were unavailable locally during implementation, so this network path remains unverified.
+The Windows host preflight checks the host key and `.local` ACL, protects a new empty `.local/private-data` directory, and rejects existing database, WAL or shared-memory files with unexpected readers. Run it again immediately before each prepared Docker LAN start. It cannot inspect runtime behavior inside Docker or prevent someone from bypassing the documented command and running Compose directly.
 
 The `BC_PRIVATE_PROCESSING_APPROVED` flag is an operator attestation, not proof of client permission. Do not set it until the relevant contract/policy permits this host, users, file types and storage arrangement. Device backup or sync software must be reviewed separately; the app does not create backups and cannot disable OS backups. Protect the key file with OS access controls and full-disk encryption. Rotate/revoke team access using the operator CLI; key rotation for existing encrypted records is not implemented.
 
-On native Windows, `private:setup` now creates the key file empty, removes inherited access, grants the current account, SYSTEM and Administrators access, verifies that ACL, then writes the key. Every native private startup checks the key file again and refuses inherited permissions or any additional allowed account. A direct environment key is rejected. An older key with broad permissions must be reviewed and restricted by the operator; the app does not silently change an existing key's ACL. This check does not secure the containing directory or SQLite files, prevent administrators or backup privileges from accessing files, or inspect Windows host ACLs from inside a Linux Docker container. Verify the actual host key, directory and database ACLs before a LAN pilot.
+On native Windows, `private:setup` creates the key file empty, removes inherited access, grants the current account, SYSTEM and Administrators access, verifies that ACL, then writes the key. Every native private startup checks the key and `.local` directory, plus any existing private database, WAL and shared-memory files, before connecting to SQLite. A direct environment key is rejected. Existing files with broad permissions are refused rather than silently rewritten. These checks cannot prevent administrators or backup privileges from accessing files, guarantee secure erasure, or inspect Windows host ACLs from inside a Linux Docker container. Verify the actual device settings before a LAN pilot.
 
 Project/document deletion removes application rows and denies later API access; metadata-only audit events remain. It does not securely erase SQLite/WAL remnants, copied exports, the original source folder, OS backups or snapshots. A lost key cannot currently be recovered or rotated by the app. These device and retention decisions require the operator and client before real use.

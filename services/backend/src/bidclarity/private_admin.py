@@ -1,7 +1,9 @@
 """Local operator commands. Passwords are prompted, never command-line arguments."""
 
 import argparse
+import os
 from getpass import getpass
+from pathlib import Path
 
 from cryptography.fernet import Fernet
 from sqlalchemy import delete, select
@@ -9,7 +11,13 @@ from sqlalchemy import delete, select
 from bidclarity.application.private_vault import PrivateVault, password_hash
 from bidclarity.core.errors import DomainError
 from bidclarity.core.settings import ROOT, Settings
-from bidclarity.core.windows_key_acl import restrict_new_key
+from bidclarity.core.windows_key_acl import (
+    prepare_private_directory,
+    restrict_new_key,
+    validate_windows_key_acl,
+    validate_windows_private_data_file,
+    validate_windows_private_directory,
+)
 from bidclarity.persistence.database import (
     Database,
     private_memberships,
@@ -22,13 +30,14 @@ from bidclarity.persistence.database import (
 def main() -> None:
     parser = argparse.ArgumentParser(description="Local private account administration")
     parser.add_argument(
-        "action", choices=["generate-key", "add-user", "reset-password", "remove-user"]
+        "action",
+        choices=["generate-key", "prepare-lan-host", "add-user", "reset-password", "remove-user"],
     )
     parser.add_argument("username", nargs="?")
     args = parser.parse_args()
     if args.action == "generate-key":
         path = ROOT / ".local" / "private.key"
-        path.parent.mkdir(parents=True, exist_ok=True)
+        prepare_private_directory(path.parent)
         created = False
         try:
             with path.open("x", encoding="utf-8") as file:
@@ -40,6 +49,20 @@ def main() -> None:
                 path.unlink(missing_ok=True)
             raise
         print(f"Private key created at {path}. Keep it separate from backups and source control.")
+        return
+    if args.action == "prepare-lan-host":
+        if os.name != "nt":
+            raise ValueError("The Windows host ACL preflight must run on the Windows laptop")
+        local = ROOT / ".local"
+        validate_windows_private_directory(local)
+        validate_windows_key_acl(local / "private.key")
+        data_dir = local / "private-data"
+        prepare_private_directory(data_dir)
+        database = data_dir / "bidclarity-private.db"
+        for existing in (database, Path(f"{database}-wal"), Path(f"{database}-shm")):
+            if existing.exists() or existing.is_symlink():
+                validate_windows_private_data_file(existing)
+        print("Windows host key and private-data directory ACL preflight passed")
         return
     if not args.username:
         parser.error("Username required")
@@ -87,4 +110,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc)) from None
