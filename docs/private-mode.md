@@ -1,8 +1,9 @@
 # Laptop private workspace: operator setup and release boundary
 
-**Status:** experimental local document and manual clarification workflow, disabled by default. It has not been approved for real client data. The owner chose separate team accounts, no model calls, delete on demand and no application backup. Client processing approval and a team pilot test still need to be recorded before using real documents.
+**Status:** experimental local document and manual clarification workflow, disabled by default. It has not been approved for real client data. The owner chose separate team accounts, delete on demand and no application backup. The current application makes no model calls. The owner now permits a future optional Claude-assisted path that sends only relevant excerpts to Claude's model service, but client-specific processing permission and the integration method are still pending. Client processing approval and a team pilot test still need to be recorded before using real documents.
 
 Use the [private pilot decision record](private-pilot-readiness.md) to collect the remaining operator and client decisions outside this public source repository.
+For a subscription-based first step, see the [synthetic manual Claude review exercise](claude-manual-review.md). It uses invented Markdown files and does not enable model calls in BidClarity.
 
 ## What works
 

@@ -1,0 +1,12 @@
+{
+  "synthetic_example": true,
+  "valid_for_real_client_data": false,
+  "reference": "SYNTHETIC-EXAMPLE-NOT-APPROVAL",
+  "purpose": "Demonstrate manual Claude-assisted clarification drafting with invented files",
+  "approved_content": "Only the three Markdown files in this synthetic fixture folder",
+  "service": "Example: a user's own Claude Code subscription session",
+  "users": ["example-architect"],
+  "real_client_approval": "not represented by this file",
+  "retention_and_region": "example only; obtain the actual client-approved scope before real use",
+  "expires": "not applicable to real client data"
+}
