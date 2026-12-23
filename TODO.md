@@ -60,7 +60,7 @@ Current six-item pass: the first three private-pilot gates remain open pending a
   - [x] Observe PostgreSQL migration/integration checks in GitHub Actions run `51089282074`; the step passed. Docker and PostgreSQL remain unavailable locally.
 - [x] Verify full GitHub Actions after removing the forced offline backend build. Run `51090094409` passed locked installs, PostgreSQL, audit, build and three browser tests.
 - [x] Publish the committed source to the owner-provided GitHub repository and verify `origin/main` at `061190b`. After the initial HTTP 403, the owner signed in as `upendra25312`; `git push -u origin main` succeeded on 2026-12-22. GitHub Actions was queued at verification time.
-- [x] Choose and apply the repository license after the owner delegated the decision: MIT in root `LICENSE`, README and package metadata. Dependencies retain their own terms.
+- [x] Choose and apply the repository license after the owner delegated the decision: MIT in root `LICENSE`, README and package metadata. GitHub identifies it as MIT; Actions run `51353915972` passed. Dependencies retain their own terms.
 - [x] Record private-mode choices: separate team accounts over the LAN, laptop-hosted storage, no model calls, delete on demand, no application backup, and an internal TLS certificate trusted by each device.
 - [x] Build an opt-in private intake path with named accounts, project membership, encrypted local documents, bounded PDF/DOCX/XLSX extraction, download and deletion. Keep fixture routes and public Pages separate.
 - [x] Verify the local private API and mocked browser path with synthetic documents. This does not validate a real LAN deployment or real client content.
