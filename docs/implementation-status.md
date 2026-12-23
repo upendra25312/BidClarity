@@ -250,3 +250,18 @@ Before real client use: obtain and record processing permission and approved hos
 Pilot blockers: explicit client processing permission and approved retention/device policy; parser process time/memory isolation and malicious-document review; full disk/key protection and deletion/backup review; actual LAN DNS/IP/internal CA trust and multi-device tests if sharing is required. Docker/Caddy remain unavailable locally. The local-only human-written clarification path is implemented and synthetic-tested, but no automated semantic quality, live private deployment or production assurance is claimed.
 
 - Source commit `5585aac` was pushed to `origin/main` and remote `refs/heads/main` matched `5585aac8f68a6b31aacf7fe748d923addbcf2c29`. `gh run watch 51110119984 --exit-status --interval 10` exited 0: locked installs, lint, typecheck, contracts, rules, eval checks, 46 backend tests, PostgreSQL migration/integration checks, npm audit, security scan, build and five Chromium browser tests all passed. A nonblocking Node.js 20 deprecation annotation for third-party Actions remained. This verifies source CI, not a private LAN deployment or semantic accuracy.
+
+## Private parser process boundary — 2026-12-23
+
+- Moved PDF/DOCX/XLSX extraction out of the authenticated API process into a short-lived local Python subprocess. The parent sends only the document name and bytes over stdin; the child receives a filtered environment without `BC_` settings or provider credentials. It writes bounded structured output to stdout. The parent applies a ten-second wall timeout, kills a timed-out child, validates output and stores nothing when extraction fails. Unix children apply an eight-second CPU limit and a 512 MB address-space limit. Windows children do not yet have a validated hard memory limit, so this is a partial parser-hardening milestone rather than a real-client pilot clearance.
+- Limited extraction warnings to 200 plus an omission notice, preventing a formula-heavy spreadsheet from producing an unbounded warning list. Added a synthetic timeout test that checks child termination, credential filtering and no stored document. No actual client data, model, research call or LAN deployment was used.
+
+| Command | Actual result |
+|---|---|
+| `npm.cmd run lint` | Passed after formatting. |
+| `npm.cmd run typecheck` | Passed; mypy checked 27 backend source files. |
+| `npm.cmd run test` | 47 backend tests passed; one existing Starlette/httpx deprecation warning. These tests ran on Windows with synthetic documents. |
+| `UV_OFFLINE=1` with `npm.cmd run build` | Passed; the backend source/wheel includes the parser child module and Next production build completed. |
+| `node scripts/security-check.mjs`; `git diff --check` | Passed; pattern scan checked 150 repository files and the diff had no whitespace errors. This is not a comprehensive security audit. |
+
+Next proof: verify the subprocess path in Linux CI, validate hard memory containment on Windows, and complete the device/key/backup/security and client-permission gates before handling real files. The parser subprocess is a resource boundary, not a guarantee that malicious documents are harmless.

@@ -45,7 +45,8 @@ Updated: 2026-12-22. This list tracks implementation work; checked boxes require
 - [x] Verify the local private API and mocked browser path with synthetic documents. This does not validate a real LAN deployment or real client content.
 - [ ] Obtain and record client processing permission and the actual approved host, users, retention and device backup policy before real client files are used.
 - [ ] Validate the LAN stack on team devices: stable DNS and IP, Caddy internal certificate/root trust, firewall isolation, account separation, upload/download/deletion and recovery. Docker/Caddy were unavailable on this workstation.
-- [ ] Harden hostile-document parsing with process isolation and time/memory limits, then review private-mode security and backup/key recovery policy before a pilot.
+- [x] Move private PDF/DOCX/XLSX extraction to a credential-free subprocess with a ten-second wall timeout, bounded output, and Unix CPU/address-space limits; reject failed or timed-out files without storing them.
+- [ ] Add and validate a hard memory limit for the parser on Windows, then review hostile-document handling, backup/key recovery and device security before a real client pilot.
 - [x] Add laptop folder selection/drop, preserving safe relative document paths and showing skipped files and partial imports.
 - [x] Add human-authored source-linked clarification drafts, revision-bound owner approval, digest-bound client preview and encrypted immutable XLSX issues; invalidate approvals when new documents arrive and remove derived records on deletion. Synthetic backend and mocked browser checks cover this path.
 - [ ] Build and evaluate private automatic finding/answer-reconciliation assistance if a client-approved local model or a defensible deterministic approach is chosen. Current questions are human-written and not semantically validated by the app.

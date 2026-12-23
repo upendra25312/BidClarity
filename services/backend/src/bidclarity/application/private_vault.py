@@ -13,7 +13,7 @@ from sqlalchemy.engine import Connection
 
 from bidclarity.core.errors import DomainError
 from bidclarity.core.settings import Settings
-from bidclarity.parsers.private_pack import extract_private
+from bidclarity.parsers.private_pack import extract_private_isolated
 from bidclarity.persistence.database import (
     Database,
     private_documents,
@@ -242,7 +242,7 @@ class PrivateVault:
             raise DomainError("Use a safe relative PDF, DOCX or XLSX path", 422)
         with self.db.transaction() as conn:
             self._role(conn, actor, project_id)
-        text, extraction_status, unprocessed = extract_private(name, data)
+        text, extraction_status, unprocessed = extract_private_isolated(name, data)
         document_id = str(uuid4())
         digest = hashlib.sha256(data).hexdigest()
         with self.db.transaction() as conn:

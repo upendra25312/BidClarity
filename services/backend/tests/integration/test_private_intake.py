@@ -1,5 +1,6 @@
 """Synthetic-only private boundary tests; never use actual client material."""
 
+import subprocess
 from io import BytesIO
 
 import pytest
@@ -15,6 +16,7 @@ from bidclarity.application.private_questions import PrivateQuestions, safe_cell
 from bidclarity.application.private_vault import PrivateVault
 from bidclarity.core.settings import Settings
 from bidclarity.main import create_app
+from bidclarity.parsers import private_pack
 from bidclarity.persistence.database import Database, metadata, private_documents
 
 
@@ -189,6 +191,47 @@ def test_private_client_workbook_text_escapes_formula_prefixes():
     cell = reopened.active["A1"]
     assert cell.data_type == "s"
     assert cell.value.startswith("'")
+
+
+def test_private_parser_timeout_rejects_upload_without_storage(private_client, monkeypatch):
+    spawned = []
+
+    class HungParser:
+        def __init__(self, _args, **kwargs):
+            assert not any(key.startswith("BC_") for key in kwargs["env"])
+            self.stopped = False
+            self.calls = 0
+            spawned.append(self)
+
+        def communicate(self, _data=None, timeout=None):
+            self.calls += 1
+            if self.calls == 1:
+                raise subprocess.TimeoutExpired("parser", timeout)
+            return b"", b""
+
+        def kill(self):
+            self.stopped = True
+
+    monkeypatch.setattr(private_pack.subprocess, "Popen", HungParser)
+    client, _ = private_client
+    owner = login(client, "architect")
+    project = client.post(
+        "/api/v1/private/projects", headers=owner, json={"name": "Synthetic parser test"}
+    ).json()
+    url = f"/api/v1/private/projects/{project['id']}/documents"
+    response = client.post(
+        url,
+        headers={
+            **owner,
+            "Content-Type": "application/octet-stream",
+            "X-Document-Name": "scope.docx",
+        },
+        content=synthetic_docx(),
+    )
+    assert response.status_code == 422
+    assert "timed out" in response.json()["detail"]
+    assert spawned[0].stopped
+    assert client.get(url, headers=owner).json() == []
 
 
 def test_private_folder_sources_question_revision_and_immutable_issue(private_client):
