@@ -5,6 +5,8 @@ from cryptography.fernet import Fernet
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from bidclarity.core.windows_key_acl import validate_windows_key_acl
+
 ROOT = Path(__file__).resolve().parents[5]
 
 
@@ -25,13 +27,13 @@ class Settings(BaseSettings):
         if self.mode == "local_private":
             if not self.private_processing_approved:
                 raise ValueError("Private processing policy approval is required")
-            if self.private_encryption_key_file:
-                if self.private_encryption_key:
-                    raise ValueError("Choose either private encryption key or key file")
-                key_path = Path(self.private_encryption_key_file)
-                if not key_path.is_absolute():
-                    key_path = ROOT / key_path
-                self.private_encryption_key = key_path.read_text(encoding="utf-8").strip()
+            if not self.private_encryption_key_file or self.private_encryption_key:
+                raise ValueError("Local private mode requires a key file, not a direct environment key")
+            key_path = Path(self.private_encryption_key_file)
+            if not key_path.is_absolute():
+                key_path = ROOT / key_path
+            validate_windows_key_acl(key_path)
+            self.private_encryption_key = key_path.read_text(encoding="utf-8").strip()
             try:
                 Fernet(self.private_encryption_key.encode())
             except (ValueError, TypeError) as exc:

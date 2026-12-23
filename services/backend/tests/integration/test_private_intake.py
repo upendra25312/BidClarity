@@ -17,6 +17,7 @@ import bidclarity.core.settings as settings_module
 from bidclarity.application.private_questions import PrivateQuestions, safe_cell
 from bidclarity.application.private_vault import PrivateVault
 from bidclarity.core.settings import Settings
+from bidclarity.core.windows_key_acl import restrict_new_key, validate_windows_key_acl
 from bidclarity.main import create_app
 from bidclarity.parsers import private_pack
 from bidclarity.persistence.database import Database, metadata, private_documents
@@ -24,10 +25,13 @@ from bidclarity.persistence.database import Database, metadata, private_document
 
 @pytest.fixture
 def private_client(tmp_path):
+    key_path = tmp_path / "private.key"
+    key_path.write_text(Fernet.generate_key().decode(), encoding="utf-8")
+    restrict_new_key(key_path)
     settings = Settings(
         mode="local_private",
         private_processing_approved=True,
-        private_encryption_key=Fernet.generate_key().decode(),
+        private_encryption_key_file=str(key_path),
         private_hostname="testserver",
     )
     db = Database(f"sqlite:///{(tmp_path / 'private.db').as_posix()}")
@@ -148,6 +152,12 @@ def test_private_mode_fails_closed_without_policy_and_rejects_wrong_host(private
     client, _ = private_client
     with pytest.raises(ValueError, match="policy approval"):
         Settings(mode="local_private", private_encryption_key=Fernet.generate_key().decode())
+    with pytest.raises(ValueError, match="key file"):
+        Settings(
+            mode="local_private",
+            private_processing_approved=True,
+            private_encryption_key=Fernet.generate_key().decode(),
+        )
     assert client.post("/api/v1/sessions").status_code == 404
     assert client.get("/api/v1/private/health", headers={"host": "evil.example"}).status_code == 403
     assert (
@@ -172,7 +182,9 @@ def test_private_mode_fails_closed_without_policy_and_rejects_wrong_host(private
 
 def test_private_relative_key_file_resolves_from_repository_root(tmp_path, monkeypatch):
     key = Fernet.generate_key().decode()
-    (tmp_path / "private.key").write_text(key, encoding="utf-8")
+    key_path = tmp_path / "private.key"
+    key_path.write_text(key, encoding="utf-8")
+    restrict_new_key(key_path)
     monkeypatch.setattr(settings_module, "ROOT", tmp_path)
     settings = Settings(
         mode="local_private",
@@ -180,6 +192,43 @@ def test_private_relative_key_file_resolves_from_repository_root(tmp_path, monke
         private_encryption_key_file="private.key",
     )
     assert settings.private_encryption_key == key
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file ACL API")
+def test_windows_generated_key_rejects_unexpected_readers(tmp_path, monkeypatch):
+    from bidclarity import private_admin
+
+    inherited = tmp_path / "inherited.key"
+    inherited.write_text(Fernet.generate_key().decode(), encoding="utf-8")
+    with pytest.raises(ValueError, match="permissions"):
+        validate_windows_key_acl(inherited)
+
+    monkeypatch.setattr(private_admin, "ROOT", tmp_path)
+    monkeypatch.setattr(settings_module, "ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["private_admin", "generate-key"])
+    private_admin.main()
+    key_path = tmp_path / ".local" / "private.key"
+    validate_windows_key_acl(key_path)
+    settings = Settings(
+        mode="local_private",
+        private_processing_approved=True,
+        private_encryption_key_file=".local/private.key",
+    )
+    assert settings.private_encryption_key
+
+    changed = subprocess.run(
+        ["icacls", str(key_path), "/grant", "*S-1-1-0:(R)"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert changed.returncode == 0, changed.stderr
+    with pytest.raises(ValueError, match="permissions"):
+        Settings(
+            mode="local_private",
+            private_processing_approved=True,
+            private_encryption_key_file=".local/private.key",
+        )
 
 
 def test_private_client_workbook_text_escapes_formula_prefixes():
