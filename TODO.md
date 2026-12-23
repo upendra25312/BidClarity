@@ -1,6 +1,15 @@
 # BidClarity to-do
 
-Updated: 2026-12-22. This list tracks implementation work; checked boxes require actual evidence in `docs/implementation-status.md`.
+Updated: 2026-12-23. This list tracks implementation work; checked boxes require actual evidence in `docs/implementation-status.md`.
+
+## Active laptop private-mode sequence (2026-12-23)
+
+- [x] Enforce a Windows parser process memory limit with a Job Object; fail closed if the limit cannot be installed. A synthetic exhaustion child was blocked on this workstation.
+- [x] Run the root lint, dual-platform typecheck, backend test, offline build and security check; record the results in `docs/implementation-status.md`.
+- [x] Add a one-command clean-laptop setup path and verify approval and missing-key guards. The fresh-laptop positive path remains to be exercised separately.
+- [ ] Run a synthetic live folder-to-question-to-workbook smoke against the local frontend and backend without cloud services.
+- [ ] Review key, backup and deletion behavior against the agreed local-only policy with the operator and client before real data.
+- [ ] Obtain client processing approval before any real customer project folder is used; validate LAN HTTPS on actual team devices only if shared access is required.
 
 ## GitHub Pages request
 
@@ -46,7 +55,8 @@ Updated: 2026-12-22. This list tracks implementation work; checked boxes require
 - [ ] Obtain and record client processing permission and the actual approved host, users, retention and device backup policy before real client files are used.
 - [ ] Validate the LAN stack on team devices: stable DNS and IP, Caddy internal certificate/root trust, firewall isolation, account separation, upload/download/deletion and recovery. Docker/Caddy were unavailable on this workstation.
 - [x] Move private PDF/DOCX/XLSX extraction to a credential-free subprocess with a ten-second wall timeout, bounded output, and Unix CPU/address-space limits; reject failed or timed-out files without storing them.
-- [ ] Add and validate a hard memory limit for the parser on Windows, then review hostile-document handling, backup/key recovery and device security before a real client pilot.
+- [x] Add a Windows Job Object committed-memory cap for the parser and exercise synthetic memory exhaustion on Windows.
+- [ ] Review hostile-document handling, backup/key recovery and device security before a real client pilot.
 - [x] Add laptop folder selection/drop, preserving safe relative document paths and showing skipped files and partial imports.
 - [x] Add human-authored source-linked clarification drafts, revision-bound owner approval, digest-bound client preview and encrypted immutable XLSX issues; invalidate approvals when new documents arrive and remove derived records on deletion. Synthetic backend and mocked browser checks cover this path.
 - [ ] Build and evaluate private automatic finding/answer-reconciliation assistance if a client-approved local model or a defensible deterministic approach is chosen. Current questions are human-written and not semantically validated by the app.

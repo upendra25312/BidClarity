@@ -269,3 +269,22 @@ Next proof: verify the subprocess path in Linux CI, validate hard memory contain
 - Commit `cea917e` reached GitHub, but CI run `51260457555` failed at `npm run typecheck` before tests: Linux mypy reported that `subprocess.CREATE_NO_WINDOW` does not exist on that platform. Changed the Windows-only process flag lookup to `getattr(subprocess, "CREATE_NO_WINDOW", 0)` and made the root `typecheck` run mypy for both Linux and Windows. Local `npm.cmd run lint`, dual-platform `npm.cmd run typecheck`, `npm.cmd run test` (47 passed) and an explicit `.venv/Scripts/python.exe -m mypy --platform linux src/bidclarity` then passed. The first Linux run is a recorded failure; the corrected commit still needs remote verification.
 
 - Correction commit `d5af408` was published. `gh run watch 51261041625 --exit-status --interval 10` exited 0: fresh locked installs, dual-platform typecheck, 47 backend tests, PostgreSQL migration/integration checks, audit, security scan, build and five Chromium browser tests all passed on GitHub's Linux runner. This verifies the Unix parser path with synthetic tests. Windows hard parser memory containment, real client approval and a LAN/device pilot remain unverified.
+
+## Windows parser limit and laptop setup — 2026-12-23
+
+- Added a Windows Job Object in the private parser child with a 512 MB committed-memory process cap and kill-on-close. The child installs the limit before importing PDF/DOCX/XLSX libraries or reading document bytes. If the Win32 API setup fails, the child exits and the parent rejects the upload. A Windows-only synthetic test applied a 128 MB cap to a child and verified that a 256 MB allocation did not succeed. This establishes the tested memory boundary on this Windows workstation; it does not establish safety against every hostile document.
+- Added `npm run private:setup -- <username>` for an approved, empty laptop state. It defaults to a loopback hostname, generates the ignored local key, applies migrations, and asks for the first password at a hidden prompt. It refuses operation without the processing attestation, refuses a direct environment key, and refuses to replace a missing key when a private database already exists. The existing ignored `.local/bidclarity-private.db` on this workstation has no `.local/private.key`, so no positive setup was run against it and no existing data was removed.
+- Read the Microsoft Learn Win32 Job Object documentation for the extended limit structure and process assignment. Its documented process-memory flag caps committed memory after job association; prior allocations are not checked. The child associates before loading document parsers or reading the document. This is a resource limit, not semantic validation or a full malware sandbox.
+
+| Command or check | Actual result |
+|---|---|
+| `npm.cmd run lint` | Passed; Biome checked 29 files and Ruff passed. |
+| `npm.cmd run typecheck` | Passed; mypy reported no issues in 29 backend source files for both Linux and Windows targets. |
+| `npm.cmd run contracts:check` | Passed; generated OpenAPI and browser types had no drift. |
+| `npm.cmd run test` | 48 backend tests passed on Windows, including the synthetic Job Object exhaustion test; one existing Starlette/httpx deprecation warning. |
+| `UV_OFFLINE=1` with `npm.cmd run build` | Passed; Next production build and backend source/wheel artifacts. |
+| `node scripts/security-check.mjs`; `git diff --check` | Passed; pattern scan checked 152 repository files and the diff had no whitespace errors. This is not a comprehensive secret or security audit. |
+| `BC_PRIVATE_PROCESSING_APPROVED=false` with `npm.cmd run private:setup -- syntheticuser` | Refused as designed (exit 1); no key or user created. |
+| `BC_PRIVATE_PROCESSING_APPROVED=true` with `BC_PRIVATE_ENCRYPTION_KEY_FILE=.local/private.key` and `npm.cmd run private:setup -- syntheticuser` | Refused as designed (exit 1) because the ignored private database exists but the key is missing; no key was created. |
+
+Open work: run positive setup on an isolated fresh laptop state and a live synthetic folder-to-question-to-workbook frontend/backend smoke; review OS backups, key recovery and deletion with the operator/client; obtain actual client processing permission before real documents; validate HTTPS and separate accounts on actual team devices if LAN sharing is needed. Docker/Caddy are unavailable here. No client file, model call, private deployment or billable resource was used.

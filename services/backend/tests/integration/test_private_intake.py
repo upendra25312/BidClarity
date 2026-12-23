@@ -1,6 +1,8 @@
 """Synthetic-only private boundary tests; never use actual client material."""
 
+import os
 import subprocess
+import sys
 from io import BytesIO
 
 import pytest
@@ -232,6 +234,27 @@ def test_private_parser_timeout_rejects_upload_without_storage(private_client, m
     assert "timed out" in response.json()["detail"]
     assert spawned[0].stopped
     assert client.get(url, headers=owner).json() == []
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows Job Object API")
+def test_windows_parser_job_rejects_memory_over_limit():
+    script = (
+        "from bidclarity.parsers.windows_job import install_memory_limit\n"
+        "install_memory_limit(128 * 1024 * 1024)\n"
+        "print('installed', flush=True)\n"
+        "try:\n"
+        "    data = bytearray(256 * 1024 * 1024)\n"
+        "except MemoryError:\n"
+        "    print('blocked', flush=True)\n"
+        "else:\n"
+        "    print('escaped', flush=True)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, timeout=10, check=False
+    )
+    assert "installed" in result.stdout, result.stderr
+    assert "escaped" not in result.stdout
+    assert "blocked" in result.stdout or result.returncode != 0
 
 
 def test_private_folder_sources_question_revision_and_immutable_issue(private_client):

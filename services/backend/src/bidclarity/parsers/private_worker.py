@@ -6,22 +6,28 @@ import os
 import struct
 import sys
 
-from bidclarity.parsers.private_pack import MAX_FILE, extract_private
+from bidclarity.parsers.private_limits import MAX_FILE, PARSER_MEMORY_BYTES
 
 
 def _limits() -> None:
+    if os.name == "nt":
+        from bidclarity.parsers.windows_job import install_memory_limit
+
+        install_memory_limit()
+        return
     if os.name != "posix":
         return
     resource = importlib.import_module("resource")
 
-    # A hard per-process address-space cap is available on Unix. Windows still
-    # needs a reviewed Job Object memory limit before a private pilot.
-    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
+    # A hard per-process address-space cap is available on Unix.
+    resource.setrlimit(resource.RLIMIT_AS, (PARSER_MEMORY_BYTES, PARSER_MEMORY_BYTES))
     resource.setrlimit(resource.RLIMIT_CPU, (8, 8))
 
 
 def main() -> None:
     _limits()
+    from bidclarity.parsers.private_pack import extract_private
+
     raw = sys.stdin.buffer.read(MAX_FILE + 1027)
     if len(raw) < 3 or len(raw) > MAX_FILE + 1026:
         raise ValueError("Invalid parser input")

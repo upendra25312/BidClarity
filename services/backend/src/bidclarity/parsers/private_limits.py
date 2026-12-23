@@ -1,0 +1,9 @@
+"""Lightweight constants shared before and after parser resource limits."""
+
+MAX_FILE = 8 * 1024 * 1024
+MAX_EXTRACTED = 500_000
+MAX_ARCHIVE = 32 * 1024 * 1024
+MAX_WARNINGS = 200
+MAX_CHILD_OUTPUT = 3_000_000
+PARSE_TIMEOUT_SECONDS = 10
+PARSER_MEMORY_BYTES = 512 * 1024 * 1024

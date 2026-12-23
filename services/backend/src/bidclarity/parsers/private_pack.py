@@ -15,14 +15,16 @@ from pypdf import PdfReader
 
 from bidclarity.core.errors import DomainError
 from bidclarity.core.settings import ROOT
+from bidclarity.parsers.private_limits import (
+    MAX_ARCHIVE,
+    MAX_CHILD_OUTPUT,
+    MAX_EXTRACTED,
+    MAX_FILE,
+    MAX_WARNINGS,
+    PARSE_TIMEOUT_SECONDS,
+)
 
-MAX_FILE = 8 * 1024 * 1024
-MAX_EXTRACTED = 500_000
-MAX_ARCHIVE = 32 * 1024 * 1024
 ALLOWED = {".pdf", ".docx", ".xlsx"}
-MAX_WARNINGS = 200
-MAX_CHILD_OUTPUT = 3_000_000
-PARSE_TIMEOUT_SECONDS = 10
 
 
 def extract_private_isolated(name: str, data: bytes) -> tuple[str, str, list[str]]:

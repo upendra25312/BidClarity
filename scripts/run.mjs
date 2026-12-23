@@ -230,6 +230,40 @@ async function main() {
     } finally {
       stopChildren(children);
     }
+  } else if (command === "private:setup") {
+    const username = process.argv[3];
+    if (!username || process.argv.length !== 4)
+      throw new Error("Usage: npm run private:setup -- <username>");
+    if (env.BC_PRIVATE_PROCESSING_APPROVED !== "true")
+      throw new Error(
+        "Record client processing approval before private setup and set BC_PRIVATE_PROCESSING_APPROVED=true",
+      );
+    if (env.BC_PRIVATE_ENCRYPTION_KEY)
+      throw new Error(
+        "Use a protected key file for private setup, not an environment key",
+      );
+    env.BC_MODE = "local_private";
+    env.BC_PRIVATE_HOSTNAME ||= "127.0.0.1";
+    env.BC_PRIVATE_ENCRYPTION_KEY_FILE ||= ".local/private.key";
+    const defaultKey = path.join(root, ".local/private.key");
+    const keyFile = path.isAbsolute(env.BC_PRIVATE_ENCRYPTION_KEY_FILE)
+      ? env.BC_PRIVATE_ENCRYPTION_KEY_FILE
+      : path.join(root, env.BC_PRIVATE_ENCRYPTION_KEY_FILE);
+    if (!existsSync(keyFile)) {
+      if (
+        keyFile !== defaultKey ||
+        existsSync(path.join(root, ".local/bidclarity-private.db"))
+      )
+        throw new Error(
+          "Private database or custom key path exists without its key; restore the original key before setup",
+        );
+      py(["-m", "bidclarity.private_admin", "generate-key"]);
+    }
+    migrate();
+    py(["-m", "bidclarity.private_admin", "add-user", username]);
+    console.log(
+      "Local private account ready. Run npm run dev:private, then open http://127.0.0.1:3000/private on this laptop.",
+    );
   } else if (command === "db:migrate") migrate();
   else if (command === "private:admin")
     py(["-m", "bidclarity.private_admin", ...process.argv.slice(3)]);
